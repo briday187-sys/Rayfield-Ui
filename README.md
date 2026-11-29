@@ -1,10 +1,9 @@
-# Rayfield-Ui
 <!DOCTYPE html>
 <html lang="th">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>RAYFIELD UI ACADEMY</title>
+<title>PEX — RAYFIELD UI ACADEMY</title>
 <style>
 :root{--bg:#08090D;--bg2:#10121A;--card:#151824;--text:#F1F3FA;--muted:#8B90A3;--border:rgba(255,255,255,.1);--purple:#A855F7;--blue:#3B82F6;--cyan:#22D3EE;--ok:#34D399;--r:16px;--ease:cubic-bezier(.22,.61,.36,1);color-scheme:dark}
 [data-theme=light]{--bg:#F5F6FB;--bg2:#FFFFFF;--card:#FFFFFF;--text:#14161F;--muted:#5C6070;--border:rgba(0,0,0,.09);color-scheme:light}
@@ -138,6 +137,32 @@ select.sel-ctl,input.txt{background:var(--bg2);border:1px solid var(--border);bo
 
 footer{margin-top:40px;padding:20px 0;border-top:1px solid var(--border);color:var(--muted);font-size:13px}
 
+.pexfoot{padding:22px clamp(16px,4vw,48px);border-top:1px solid var(--border);text-align:center;font-size:13px;color:var(--muted);margin-top:24px}
+.pex-credit{color:#fff;font-weight:600;letter-spacing:.5px}
+.pex-credit b{color:#C084FC;text-shadow:0 0 8px rgba(168,85,247,.8),0 0 18px rgba(168,85,247,.4)}
+#welcome{position:fixed;inset:0;height:100vh;background:#000;z-index:200;display:flex;align-items:center;justify-content:center;overflow:hidden;transition:opacity .6s var(--ease),visibility .6s}
+#welcome.out{opacity:0;visibility:hidden}
+#welcome .wgrad{position:absolute;inset:0;background:linear-gradient(135deg,rgba(124,58,237,.14),transparent 45%,rgba(59,130,246,.12))}
+#welcome .wglow{position:absolute;width:70vmin;height:70vmin;border-radius:50%;background:radial-gradient(circle,rgba(168,85,247,.38),rgba(59,130,246,.15) 45%,transparent 70%);filter:blur(10px);animation:wbreath 6s ease-in-out infinite}
+@keyframes wbreath{0%,100%{transform:scale(.92);opacity:.6}50%{transform:scale(1.06);opacity:1}}
+#welcome .wp{position:absolute;border-radius:50%;background:#C4B5FD;box-shadow:0 0 8px #A855F7;opacity:.5;animation:wfloat linear infinite}
+@keyframes wfloat{from{transform:translateY(0)}to{transform:translateY(-120vh)}}
+#welcome .wc{position:relative;text-align:center;padding:20px;display:flex;flex-direction:column;align-items:center;gap:14px}
+#welcome .wlogo{font-size:14px;letter-spacing:6px;color:#fff;opacity:0;animation:fadeUp .9s var(--ease) .2s forwards}
+#welcome h1{font-size:clamp(26px,5vw,52px);color:#fff;opacity:0;animation:fadeUp .9s var(--ease) .8s forwards;text-shadow:0 0 22px rgba(168,85,247,.5)}
+#welcome .wsub{color:#A1A6B8;opacity:0;animation:fadeUp .9s var(--ease) 1.4s forwards;max-width:460px}
+#welcome .wtag{color:#C4B5FD;letter-spacing:2px;font-size:14px;opacity:0;animation:fadeUp .9s var(--ease) 1.6s forwards}
+#welcome .wby{font-size:14px;opacity:0;animation:fadeUp .9s var(--ease) 1.9s forwards}
+#welcome .wbtn{margin-top:14px;opacity:0;animation:fadeUp .9s var(--ease) 2.4s forwards;position:relative;overflow:hidden;padding:14px 34px;border-radius:14px;border:1px solid #A855F7;color:#fff;font-weight:700;letter-spacing:2px;background:rgba(168,85,247,.12);box-shadow:0 0 18px rgba(168,85,247,.45),inset 0 0 12px rgba(168,85,247,.25);transition:transform .2s var(--ease),box-shadow .3s}
+#welcome .wbtn:hover{transform:scale(1.06);box-shadow:0 0 30px rgba(168,85,247,.7)}
+#welcome .wbtn:active{transform:scale(.97)}
+#welcome .wskip{position:absolute;bottom:22px;right:22px;font-size:13px;color:#8B90A3;opacity:0;animation:fadeUp .6s ease 1.2s forwards;padding:6px 10px}
+#welcome .wskip:hover{color:#fff}
+#welcome.instant *{animation:none!important;opacity:1!important}
+body.reduce-motion #welcome *{animation:none!important;opacity:1!important}
+.ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.45);transform:scale(0);animation:rip .6s ease-out forwards;pointer-events:none}
+@keyframes rip{to{transform:scale(4);opacity:0}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 /* Responsive */
 @media (max-width:900px){
   .shell{grid-template-columns:1fr}
@@ -171,7 +196,7 @@ body.fs-small{font-size:14px}body.fs-large{font-size:17px}
 
 <header class="nav">
   <button class="burger" id="burger" aria-label="เมนู"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
-  <a href="#/" class="logo">RAYFIELD UI <span class="sub-brand">ACADEMY</span></a>
+  <a href="#/" class="logo">PEX — RAYFIELD UI <span class="sub-brand">ACADEMY</span></a>
   <button class="searchbtn" id="openSearch" aria-label="ค้นหา">🔍 <span class="lbl2">ค้นหา</span> <span class="kbd">Ctrl K</span></button>
   <button class="iconbtn" id="themeBtn" aria-label="สลับธีม" title="สลับธีม">🌓</button>
 </header>
@@ -185,6 +210,19 @@ body.fs-small{font-size:14px}body.fs-large{font-size:17px}
   <main id="app"></main>
 </div>
 
+<footer class="pexfoot"><span class="pex-credit">Website Developed by <b>PEX</b></span><br>PEX — RAYFIELD UI ACADEMY · เนื้อหาอ้างอิง API ของ Rayfield ตรวจสอบกับเอกสารทางการเสมอ</footer>
+<div id="welcome" aria-label="ยินดีต้อนรับ">
+  <div class="wgrad"></div><div class="wglow"></div><div id="wparts"></div>
+  <div class="wc">
+    <div class="wlogo">PEX</div>
+    <h1>WELCOME TO RAYFIELD UI ACADEMY</h1>
+    <p class="wsub">ยินดีต้อนรับเข้าสู่เว็บไซต์เรียนรู้การสร้าง Rayfield UI</p>
+    <p class="wtag">Learn. Create. Customize.</p>
+    <div class="wby">Created by <span class="pex-credit"><b>PEX</b></span></div>
+    <button class="wbtn" id="wEnter">ENTER WEBSITE</button>
+  </div>
+  <button class="wskip" id="wSkip">Skip Animation ⏭</button>
+</div>
 <div class="overlay" id="searchOverlay">
   <div class="modal" role="dialog" aria-label="ค้นหา">
     <input id="searchInput" placeholder="ค้นหาบทเรียน, API, โค้ด, คำอธิบาย..." autocomplete="off">
@@ -368,6 +406,7 @@ function render(){
       else if(k==="examples")app.innerHTML=viewExamples();
       else if(k==="progress")app.innerHTML=viewProgress();
       else if(k==="settings")app.innerHTML=viewSettings();
+      else if(k==="about")app.innerHTML=viewAbout();
       else app.innerHTML=`<h2>ไม่พบหน้านี้</h2><a class="btn btn-primary" href="#/">กลับหน้าแรก</a>`;
       setActive();window.scrollTo({top:0,behavior:"instant"});
     },120);
@@ -382,7 +421,7 @@ function viewHome(){
   const next=LESSONS.find(l=>!isDone(l.n))||LESSONS[0];
   setTimeout(animateBars,50);
   return `<section class="hero">
-    <span class="badge ok">Rayfield UI · Roblox Lua</span>
+    <span class="badge ok">Rayfield UI · Roblox Lua</span> <span class="badge">Learn. Create. Customize.</span>
     <h1 style="margin-top:14px">MASTER RAYFIELD UI</h1>
     <p class="sub" style="max-width:560px;font-size:17px">Learn how to build beautiful and powerful Roblox interfaces with Rayfield UI.</p>
     <div class="row"><a class="btn btn-primary" href="#/lesson/${next.n}">Start Learning →</a><a class="btn btn-ghost" href="#/examples">Explore Examples</a></div>
@@ -391,7 +430,7 @@ function viewHome(){
   <div class="grid">
     ${[["🌱","Beginner Friendly","เริ่มจากศูนย์ ทีละขั้นตอน"],["🧩","Lua Code Examples","โค้ดตัวอย่างพร้อมคำอธิบาย"],["🎮","Interactive Playground","ทดลองแก้โค้ดแบบปลอดภัย"],["📚","Complete Tutorials","บทเรียนครบ 28 บท"],["⚡","Advanced UI Techniques","Config, Error handling, Debug"],["✨","Smooth Learning Experience","ติดตามความคืบหน้าอัตโนมัติ"]].map(([i,t,d])=>`<div class="card hover"><div style="font-size:28px">${i}</div><h3>${t}</h3><p>${d}</p></div>`).join("")}
   </div>
-  <footer>RAYFIELD UI ACADEMY · เนื้อหาอ้างอิง API ของ Rayfield — ตรวจสอบกับเอกสารทางการเสมอ</footer>`;
+  `;
 }
 function lessonRow(l){
   const d=isDone(l.n);
@@ -479,6 +518,10 @@ function viewProgress(){
   </div>${progressBlock()}
   <div class="row" style="margin-top:16px"><button class="btn btn-ghost" id="resetProg">รีเซ็ตความคืบหน้า</button></div>`;
 }
+function viewAbout(){
+  return `<h1>About</h1><p class="sub">เกี่ยวกับ PEX — RAYFIELD UI ACADEMY</p>
+  <div class="card hover" style="max-width:720px"><h2>PEX — RAYFIELD UI ACADEMY</h2><p style="font-size:17px;color:var(--text);margin:6px 0 14px">Learn. Create. Customize.</p><p>แพลตฟอร์มเรียนรู้การสร้าง GUI ด้วย Rayfield UI สำหรับ Roblox ออกแบบมาเพื่อให้ผู้เรียนเข้าใจตั้งแต่พื้นฐานจนถึงการจัดการโปรเจกต์ขนาดใหญ่</p><p style="margin-top:14px">เนื้อหาอ้างอิง API ของ Rayfield ควรตรวจสอบกับเอกสารทางการก่อนนำไปใช้งานจริง</p><p class="pex-credit" style="margin-top:22px">Created by <b>PEX</b></p></div>`;
+}
 function viewSettings(){
   setTimeout(bindSettings,30);
   const sw=(k,label,val)=>`<div class="setting"><span>${label}</span><label class="switch"><input type="checkbox" data-set="${k}" ${val?"checked":""}><span></span></label></div>`;
@@ -522,6 +565,7 @@ const NAV=[
  {key:"playground",href:"#/playground",label:"Playground",icon:"M5 3l14 9-14 9z"},
  {key:"examples",href:"#/examples",label:"Code Examples",icon:"M8 6l-6 6 6 6M16 6l6 6-6 6"},
  {key:"progress",href:"#/progress",label:"Progress",icon:"M4 20V10M10 20V4M16 20v-8M22 20H2"},
+ {key:"about",href:"#/about",label:"About",icon:"M12 2a10 10 0 100 20 10 10 0 000-20zM12 8h.01M11 12h1v5h1"},
  {key:"settings",href:"#/settings",label:"Settings",icon:"M12 8a4 4 0 100 8 4 4 0 000-8z"}
 ];
 document.getElementById("sideNav").innerHTML=NAV.map(n=>n.grp?`<div class="grp">${n.grp}</div>`:`<a class="navlink" data-key="${n.key}" href="${n.href}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="${n.icon}"/></svg><span class="lbl">${n.label}</span></a>`).join("");
@@ -583,7 +627,21 @@ window.addEventListener("hashchange",render);
 function debounce(fn,ms){let t;return (...a)=>{clearTimeout(t);t=setTimeout(()=>fn(...a),ms)}}
 
 /* ---------- Init ---------- */
+function initWelcome(){
+  const w=document.getElementById("welcome");if(!w)return;
+  let seen=false;try{seen=sessionStorage.getItem("pex.welcome")==="1"}catch(e){}
+  if(seen){w.remove();return}
+  if(settings.reduceMotion||!settings.animations)w.classList.add("instant");
+  const p=document.getElementById("wparts");
+  for(let i=0;i<26;i++){const s=document.createElement("span");s.className="wp";const sz=2+Math.random()*4;s.style.cssText=`left:${Math.random()*100}%;bottom:-10px;width:${sz}px;height:${sz}px;animation-duration:${14+Math.random()*16}s;animation-delay:${-Math.random()*20}s`;p.appendChild(s)}
+  const close=()=>{try{sessionStorage.setItem("pex.welcome","1")}catch(e){}w.classList.add("out");setTimeout(()=>w.remove(),650)};
+  document.getElementById("wEnter").onclick=e=>{const b=e.currentTarget;const r=document.createElement("span");r.className="ripple";const rc=b.getBoundingClientRect();const d=Math.max(rc.width,rc.height);r.style.cssText=`width:${d}px;height:${d}px;left:${e.clientX-rc.left-d/2}px;top:${e.clientY-rc.top-d/2}px`;b.appendChild(r);setTimeout(close,260)};
+  document.getElementById("wSkip").onclick=()=>w.classList.add("instant");
+  const onKey=e=>{if(e.key==="Enter"&&document.getElementById("welcome")){document.removeEventListener("keydown",onKey);close()}};
+  document.addEventListener("keydown",onKey);
+}
 applySettings();
+initWelcome();
 if(!location.hash)location.hash="#/";
 render();
 </script>
