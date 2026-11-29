@@ -1,0 +1,2993 @@
+<!DOCTYPE html>
+<html lang="th" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rayfield UI Academy - เรียนรู้การสร้าง Roblox GUI ระดับมืออาชีพ</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Prompt & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        cyber: {
+                            bg: '#09090b',
+                            card: '#121216',
+                            border: '#27272a',
+                            purple: '#8b5cf6',
+                            cyan: '#06b6d4',
+                        }
+                    },
+                    animation: {
+                        'pulse-glow': 'pulseGlow 3s infinite alternate',
+                        'float': 'float 6s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        pulseGlow: {
+                            '0%': { boxShadow: '0 0 15px rgba(139, 92, 246, 0.2), 0 0 30px rgba(6, 182, 212, 0.1)' },
+                            '100%': { boxShadow: '0 0 25px rgba(139, 92, 246, 0.5), 0 0 45px rgba(6, 182, 212, 0.3)' },
+                        },
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-8px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(139, 92, 246, 0.4);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(139, 92, 246, 0.7);
+        }
+
+        /* Neon Text & Glow Utilities */
+        .neon-text {
+            background: linear-gradient(135deg, #a78bfa 0%, #22d3ee 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .neon-border-glow {
+            box-shadow: 0 0 20px rgba(139, 92, 246, 0.15);
+        }
+        .neon-border-glow:hover {
+            box-shadow: 0 0 25px rgba(139, 92, 246, 0.35), 0 0 10px rgba(6, 182, 212, 0.2);
+        }
+
+        /* Interactive Code Editor Overlay Technique */
+        .code-editor-wrapper {
+            position: relative;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13.5px;
+            line-height: 1.6;
+        }
+        .code-editor-textarea,
+        .code-editor-pre {
+            margin: 0;
+            padding: 1rem;
+            border: 0;
+            width: 100%;
+            height: 100%;
+            font-family: inherit;
+            font-size: inherit;
+            line-height: inherit;
+            letter-spacing: normal;
+            tab-size: 4;
+            white-space: pre;
+            overflow: auto;
+            box-sizing: border-box;
+        }
+        .code-editor-textarea {
+            position: absolute;
+            top: 0;
+            left: 0;
+            color: transparent;
+            background: transparent;
+            caret-color: #22d3ee;
+            resize: none;
+            outline: none;
+            z-index: 2;
+        }
+        .code-editor-pre {
+            position: relative;
+            z-index: 1;
+            pointer-events: none;
+            color: #e4e4e7;
+        }
+
+        /* Lua Syntax Highlighting Colors */
+        .lua-keyword { color: #c084fc; font-weight: 600; } /* local, function, end, if, then, else, return, true, false, nil */
+        .lua-string { color: #34d399; } /* "..." '...' */
+        .lua-number { color: #fb923c; } /* 123 */
+        .lua-comment { color: #71717a; font-style: italic; } /* -- ... */
+        .lua-rayfield { color: #38bdf8; font-weight: 500; } /* Rayfield, CreateWindow, CreateTab, etc. */
+        .lua-property { color: #f472b6; } /* Name, Callback, CurrentValue, etc. */
+        .lua-operator { color: #94a3b8; }
+
+        /* Rayfield Mock UI Styling */
+        .rf-window {
+            background-color: #19191e;
+            border: 1px solid #2e2e38;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+            font-family: 'Inter', sans-serif;
+            color: #f4f4f6;
+        }
+        .rf-element {
+            background-color: #222229;
+            border: 1px solid #2f2f39;
+            transition: all 0.15s ease;
+        }
+        .rf-element:hover {
+            background-color: #282830;
+            border-color: #3f3f4e;
+        }
+        /* Custom Range Slider for Rayfield Simulator */
+        input[type=range].rf-slider {
+            -webkit-appearance: none;
+            background: #141418;
+            height: 6px;
+            border-radius: 999px;
+            border: 1px solid #2f2f39;
+        }
+        input[type=range].rf-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 14px;
+            width: 14px;
+            border-radius: 50%;
+            background: #38bdf8;
+            cursor: pointer;
+            box-shadow: 0 0 8px rgba(56, 189, 248, 0.6);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-[#09090b] dark:text-zinc-100 transition-colors duration-200 min-h-screen flex flex-col selection:bg-purple-500/30 selection:text-purple-200">
+
+    <!-- Toast Notification Container (Replaces alert) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-40 w-full backdrop-blur-xl bg-white/80 dark:bg-[#09090b]/85 border-b border-slate-200 dark:border-zinc-800/80">
+        <div class="max-w-[1600px] mx-auto px-4 h-16 flex items-center justify-between gap-4">
+            
+            <!-- Left: Mobile Menu & Brand Logo -->
+            <div class="flex items-center gap-3">
+                <button id="mobile-menu-btn" onclick="toggleMobileSidebar()" class="lg:hidden p-2 rounded-xl text-slate-600 dark:text-zinc-400 hover:bg-slate-100 dark:hover:bg-zinc-800/80 transition">
+                    <i data-lucide="menu" class="w-5 h-5"></i>
+                </button>
+                <div onclick="navigateTo('home')" class="flex items-center gap-2.5 cursor-pointer group">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-purple-600 to-cyan-500 flex items-center justify-center text-white shadow-lg shadow-purple-500/25 group-hover:scale-105 transition-transform">
+                        <i data-lucide="terminal" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <span class="font-bold text-base sm:text-lg tracking-tight block leading-none">
+                            Rayfield <span class="neon-text">UI Academy</span>
+                        </span>
+                        <span class="text-[10px] text-slate-500 dark:text-zinc-400 font-mono tracking-wider uppercase">Sirius Roblox Lua Docs</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Center: Real-time Search Bar -->
+            <div class="relative flex-1 max-w-md hidden sm:block">
+                <div class="relative flex items-center">
+                    <i data-lucide="search" class="w-4 h-4 text-slate-400 dark:text-zinc-500 absolute left-3.5 pointer-events-none"></i>
+                    <input 
+                        type="text" 
+                        id="global-search-input"
+                        oninput="handleSearch(this.value)"
+                        onfocus="handleSearch(this.value)"
+                        placeholder="ค้นหาบทเรียน, CreateWindow, Notify, KeySystem..." 
+                        class="w-full pl-10 pr-10 py-2 text-sm rounded-xl bg-slate-100 dark:bg-zinc-900/90 border border-slate-200 dark:border-zinc-800 focus:outline-none focus:border-purple-500 dark:focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 transition"
+                    >
+                    <button id="clear-search-btn" onclick="clearSearch()" class="hidden absolute right-3 text-slate-400 hover:text-slate-600 dark:hover:text-zinc-200">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+                <!-- Search Results Dropdown -->
+                <div id="search-results-dropdown" class="hidden absolute left-0 right-0 mt-2 bg-white dark:bg-[#121216] border border-slate-200 dark:border-zinc-800 rounded-2xl shadow-2xl max-h-96 overflow-y-auto z-50 p-2">
+                </div>
+            </div>
+
+            <!-- Right: Navigation Links & Theme Toggle -->
+            <div class="flex items-center gap-1.5 sm:gap-2">
+                <nav class="hidden md:flex items-center gap-1 mr-2">
+                    <button onclick="navigateTo('home')" data-nav="home" class="nav-pill px-3 py-1.5 rounded-xl text-sm font-medium transition">หน้าแรก</button>
+                    <button onclick="navigateTo('lesson', 1)" data-nav="lesson" class="nav-pill px-3 py-1.5 rounded-xl text-sm font-medium transition">บทเรียน</button>
+                    <button onclick="navigateTo('playground')" data-nav="playground" class="nav-pill px-3 py-1.5 rounded-xl text-sm font-medium transition flex items-center gap-1.5">
+                        <i data-lucide="code-2" class="w-4 h-4 text-cyan-400"></i> Playground
+                    </button>
+                    <button onclick="navigateTo('glossary')" data-nav="glossary" class="nav-pill px-3 py-1.5 rounded-xl text-sm font-medium transition">คำศัพท์</button>
+                    <button onclick="navigateTo('faq')" data-nav="faq" class="nav-pill px-3 py-1.5 rounded-xl text-sm font-medium transition">FAQ</button>
+                </nav>
+
+                <!-- Bookmarks Button -->
+                <button onclick="toggleBookmarkModal()" title="บทเรียนที่บันทึกไว้" class="relative p-2 rounded-xl bg-slate-100 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 hover:border-purple-500/50 text-slate-700 dark:text-zinc-300 transition">
+                    <i data-lucide="bookmark" class="w-4 h-4"></i>
+                    <span id="bookmark-badge" class="hidden absolute -top-1 -right-1 w-4 h-4 rounded-full bg-purple-600 text-white text-[10px] font-bold flex items-center justify-center">0</span>
+                </button>
+
+                <!-- Dark/Light Mode Toggle -->
+                <button onclick="toggleTheme()" title="สลับโหมดสี Dark / Light" class="p-2 rounded-xl bg-slate-100 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 hover:border-cyan-500/50 text-slate-700 dark:text-zinc-300 transition">
+                    <i data-lucide="sun" class="w-4 h-4 hidden dark:block text-amber-400"></i>
+                    <i data-lucide="moon" class="w-4 h-4 block dark:hidden text-purple-600"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Search Bar -->
+        <div class="sm:hidden px-4 pb-3">
+            <div class="relative flex items-center">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5"></i>
+                <input 
+                    type="text" 
+                    id="mobile-search-input"
+                    oninput="handleSearch(this.value, true)"
+                    placeholder="ค้นหาบทเรียน หรือ ฟังก์ชัน Rayfield..." 
+                    class="w-full pl-10 pr-4 py-2 text-sm rounded-xl bg-slate-100 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 focus:outline-none focus:border-purple-500"
+                >
+            </div>
+            <div id="mobile-search-dropdown" class="hidden mt-2 bg-white dark:bg-[#121216] border border-slate-200 dark:border-zinc-800 rounded-xl shadow-xl max-h-72 overflow-y-auto p-2"></div>
+        </div>
+    </header>
+
+    <!-- Main Layout Container -->
+    <div class="flex-1 max-w-[1600px] w-full mx-auto flex relative">
+        
+        <!-- Mobile Sidebar Backdrop -->
+        <div id="sidebar-backdrop" onclick="toggleMobileSidebar()" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 hidden lg:hidden"></div>
+
+        <!-- Left Sidebar (Lessons & Progress) -->
+        <aside id="app-sidebar" class="fixed lg:sticky top-0 lg:top-16 left-0 z-50 lg:z-30 w-72 sm:w-80 h-screen lg:h-[calc(100vh-4rem)] bg-white dark:bg-[#0c0c0f] border-r border-slate-200 dark:border-zinc-800/80 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out">
+            
+            <!-- Mobile Sidebar Header -->
+            <div class="lg:hidden p-4 border-b border-slate-200 dark:border-zinc-800 flex items-center justify-between">
+                <span class="font-bold text-base neon-text">เมนูบทเรียน & เครื่องมือ</span>
+                <button onclick="toggleMobileSidebar()" class="p-1.5 rounded-lg bg-slate-100 dark:bg-zinc-800">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <!-- Mobile Quick Nav -->
+            <div class="md:hidden grid grid-cols-4 gap-1 p-3 border-b border-slate-200 dark:border-zinc-800 text-xs">
+                <button onclick="navigateTo('home'); toggleMobileSidebar()" class="p-2 rounded-lg bg-slate-100 dark:bg-zinc-900 flex flex-col items-center gap-1">
+                    <i data-lucide="home" class="w-4 h-4 text-purple-400"></i> หน้าแรก
+                </button>
+                <button onclick="navigateTo('playground'); toggleMobileSidebar()" class="p-2 rounded-lg bg-slate-100 dark:bg-zinc-900 flex flex-col items-center gap-1">
+                    <i data-lucide="code-2" class="w-4 h-4 text-cyan-400"></i> ทดลอง
+                </button>
+                <button onclick="navigateTo('glossary'); toggleMobileSidebar()" class="p-2 rounded-lg bg-slate-100 dark:bg-zinc-900 flex flex-col items-center gap-1">
+                    <i data-lucide="book-open" class="w-4 h-4 text-emerald-400"></i> คำศัพท์
+                </button>
+                <button onclick="navigateTo('faq'); toggleMobileSidebar()" class="p-2 rounded-lg bg-slate-100 dark:bg-zinc-900 flex flex-col items-center gap-1">
+                    <i data-lucide="help-circle" class="w-4 h-4 text-amber-400"></i> FAQ
+                </button>
+            </div>
+
+            <!-- Progress Tracker Card -->
+            <div class="p-4 border-b border-slate-200 dark:border-zinc-800/80 bg-slate-50/50 dark:bg-zinc-900/30">
+                <div class="flex items-center justify-between text-xs font-medium mb-2">
+                    <span class="text-slate-600 dark:text-zinc-400 flex items-center gap-1.5">
+                        <i data-lucide="trophy" class="w-3.5 h-3.5 text-amber-400"></i> ความคืบหน้าการเรียน
+                    </span>
+                    <span id="progress-text" class="font-mono font-bold text-purple-600 dark:text-cyan-400">0% (0/23)</span>
+                </div>
+                <div class="w-full h-2 bg-slate-200 dark:bg-zinc-800 rounded-full overflow-hidden">
+                    <div id="progress-bar-fill" class="h-full bg-gradient-to-r from-purple-600 to-cyan-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- Scrollable Lesson List -->
+            <div id="sidebar-lessons-container" class="flex-1 overflow-y-auto p-3 space-y-5">
+                <!-- Populated dynamically by JS -->
+            </div>
+        </aside>
+
+        <!-- Main Content View Area -->
+        <main id="main-content" class="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 pb-24">
+            <!-- Dynamic Content Injected Here -->
+        </main>
+    </div>
+
+    <!-- Bookmarks Modal -->
+    <div id="bookmark-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+        <div class="bg-white dark:bg-[#121216] border border-slate-200 dark:border-zinc-800 rounded-2xl max-w-md w-full p-5 shadow-2xl">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-zinc-800">
+                <h3 class="font-bold text-lg flex items-center gap-2">
+                    <i data-lucide="bookmark" class="w-5 h-5 text-purple-500"></i> บทเรียนที่บันทึกไว้
+                </h3>
+                <button onclick="toggleBookmarkModal()" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-zinc-800">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div id="bookmark-list" class="py-4 max-h-80 overflow-y-auto space-y-2">
+                <!-- Populated dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Back to Top Floating Button -->
+    <button id="back-to-top-btn" onclick="scrollToTop()" title="กลับไปด้านบน" class="fixed bottom-6 right-6 z-30 p-3 rounded-2xl bg-gradient-to-r from-purple-600 to-cyan-500 text-white shadow-lg shadow-purple-500/30 opacity-0 pointer-events-none translate-y-4 transition-all duration-300 hover:scale-110">
+        <i data-lucide="arrow-up" class="w-5 h-5"></i>
+    </button>
+
+    <!-- Application Logic & Comprehensive Curriculum Data -->
+    <script>
+        // =========================================================================
+        // 1. CURRICULUM DATA (23 AUTHENTIC RAYFIELD UI LESSONS)
+        // =========================================================================
+        const LESSONS_DATA = [
+            // ---------------- BEGINNER (1 - 10) ----------------
+            {
+                id: 1,
+                level: 'Beginner',
+                title: 'Rayfield UI คืออะไร',
+                funcName: 'Introduction',
+                summary: 'ทำความรู้จักกับ Rayfield Interface Suite ไลบรารีสร้าง GUI ยอดนิยมสำหรับ Roblox ที่สวยงาม ทันสมัย และเสถียรที่สุด',
+                steps: [
+                    {
+                        title: 'Rayfield Interface Suite คืออะไร?',
+                        desc: 'Rayfield UI (พัฒนาโดยทีม Sirius) เป็นไลบรารีสำหรับสร้าง Graphical User Interface (GUI) ในเกม Roblox ด้วยภาษา Lua ที่ออกแบบมาให้มีหน้าตาทันสมัย แบบ Modern Rounded UI พร้อมระบบจัดการ Config, Key System และการแจ้งเตือนในตัว'
+                    },
+                    {
+                        title: 'จุดเด่นที่ทำให้นักพัฒนา Roblox นิยมใช้',
+                        desc: '1. โค้ดสั้นและอ่านง่าย (Clean API) 2. มีระบบ Save/Load การตั้งค่าอัตโนมัติผ่านไฟล์ JSON 3. รองรับ Key System ป้องกันคนนอกใช้งาน 4. มีธีมให้เลือกหลากหลายและลื่นไหลไม่กินสเปกเครื่อง'
+                    },
+                    {
+                        title: 'โครงสร้างลำดับชั้นของ Rayfield UI',
+                        desc: 'การสร้าง UI จะเรียงจากใหญ่ไปเล็กเสมอ: Rayfield Library ➔ Window (หน้าต่างหลัก) ➔ Tab (หมวดหมู่เมนู) ➔ Section (หัวข้อย่อย) ➔ Elements (ปุ่ม, สวิตช์, สไลเดอร์ ฯลฯ)'
+                    }
+                ],
+                params: [
+                    { name: 'Window', type: 'Object', desc: 'หน้าต่างหลักของสคริปต์ สามารถย่อ/ขยาย และลากย้ายตำแหน่งได้' },
+                    { name: 'Tab', type: 'Object', desc: 'แท็บเมนูด้านซ้าย สำหรับแยกหมวดหมู่ฟังก์ชัน เช่น Main, Player, Visuals' },
+                    { name: 'Section', type: 'Object', desc: 'ตัวแบ่งหัวข้อภายใน Tab เพื่อจัดกลุ่มปุ่มให้เป็นระเบียบ' },
+                    { name: 'Elements', type: 'Component', desc: 'ส่วนประกอบโต้ตอบ เช่น Button, Toggle, Slider, Dropdown, Input' }
+                ],
+                code: `-- ตัวอย่างโครงสร้างภาพรวมของ Rayfield UI
+-- 1. โหลด Library
+local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+
+-- 2. สร้างหน้าต่างหลัก (Window)
+local Window = Rayfield:CreateWindow({
+   Name = "Rayfield UI Academy",
+   LoadingTitle = "กำลังโหลดระบบ...",
+   LoadingSubtitle = "โดย Rayfield Academy"
+})
+
+-- 3. สร้างแท็บเมนู (Tab)
+local MainTab = Window:CreateTab("หน้าหลัก", 4483362458)
+
+-- 4. สร้างหัวข้อย่อย (Section)
+local Section = MainTab:CreateSection("ยินดีต้อนรับ")
+
+-- 5. สร้างปุ่มกด (Button)
+MainTab:CreateButton({
+   Name = "ทดสอบระบบ",
+   Callback = function()
+      print("ยินดีต้อนรับสู่ Rayfield UI Academy!")
+   end,
+})`,
+                previewType: 'intro'
+            },
+            {
+                id: 2,
+                level: 'Beginner',
+                title: 'วิธีเรียกใช้งาน Rayfield Library',
+                funcName: 'loadstring',
+                summary: 'เรียนรู้วิธีการดึงซอร์สโค้ดของ Rayfield จากเซิร์ฟเวอร์ Sirius มาเก็บไว้ในตัวแปรเพื่อเริ่มต้นเขียนสคริปต์',
+                steps: [
+                    {
+                        title: 'เข้าใจการทำงานของ game:HttpGet และ loadstring',
+                        desc: 'ใน Roblox Executor เราจะไม่เขียนโค้ดสร้าง Frame หรือ UI เองทั้งหมด แต่จะใช้คำสั่ง game:HttpGet() เพื่อดึงโค้ดต้นฉบับของ Rayfield จาก URL ทางการ แล้วแปลงเป็นฟังก์ชันด้วย loadstring()'
+                    },
+                    {
+                        title: 'การประกาศตัวแปร local Rayfield',
+                        desc: 'ควรใช้คำสั่ง local นำหน้าเสมอเพื่อให้ตัวแปรทำงานใน Scope ปัจจุบันได้อย่างรวดเร็ว และไม่ไปชนกับตัวแปรของสคริปต์อื่น'
+                    },
+                    {
+                        title: 'URL ทางการของ Rayfield (Sirius)',
+                        desc: 'ใช้ลิงก์ https://sirius.menu/rayfield ซึ่งเป็นลิงก์หลักที่อัปเดตเวอร์ชันล่าสุดและปลอดภัยที่สุด'
+                    }
+                ],
+                params: [
+                    { name: 'game:HttpGet(url)', type: 'string', desc: 'ดึงข้อความโค้ด Lua ดิบจากอินเทอร์เน็ต' },
+                    { name: 'loadstring(code)()', type: 'function', desc: 'คอมไพล์ข้อความโค้ด Lua และรันทันทีเพื่อคืนค่า Table ของ Rayfield' }
+                ],
+                code: `-- เรียกใช้งาน Rayfield UI Library จากเซิร์ฟเวอร์หลักของ Sirius
+local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+
+-- ตรวจสอบว่าโหลดสำเร็จหรือไม่
+if Rayfield then
+    print("โหลด Rayfield UI สำเร็จพร้อมใช้งาน!")
+end`,
+                previewType: 'loadstring'
+            },
+            {
+                id: 3,
+                level: 'Beginner',
+                title: 'วิธีสร้าง Window',
+                funcName: 'Rayfield:CreateWindow',
+                summary: 'สร้างหน้าต่างหลักของโปรแกรม พร้อมตั้งชื่อหน้าต่าง หน้าจอโหลด (Loading Screen) และธีมเริ่มต้น',
+                steps: [
+                    {
+                        title: 'เรียกใช้เมธอด Rayfield:CreateWindow({})',
+                        desc: 'หลังจากโหลด Rayfield แล้ว ขั้นตอนแรกคือการสร้าง Window โดยส่งค่าการตั้งค่าเข้าไปในรูปแบบ Table ({ ... }) และเก็บผลลัพธ์ไว้ในตัวแปรชื่อ Window'
+                    },
+                    {
+                        title: 'ตั้งค่าชื่อและหน้าจอโหลด (Loading Screen)',
+                        desc: 'กำหนด Name เป็นชื่อ Hub ของคุณ และกำหนด LoadingTitle กับ LoadingSubtitle เพื่อแสดงแอนิเมชันตอนเริ่มรันสคริปต์'
+                    },
+                    {
+                        title: 'การเปิด/ปิดหน้าต่าง UI',
+                        desc: 'โดยค่าเริ่มต้น ผู้ใช้สามารถกดปุ่ม K บนคีย์บอร์ดเพื่อซ่อนหรือแสดงหน้าต่าง Rayfield Window ได้ตลอดเวลา'
+                    }
+                ],
+                params: [
+                    { name: 'Name', type: 'string', desc: 'ชื่อหลักที่แสดงบนแถบหัวข้อของ Window' },
+                    { name: 'Icon', type: 'number | string', desc: 'รหัส Asset ID รูปภาพ หรือชื่อไอคอน Lucide (ใส่ 0 หากไม่ใช้)' },
+                    { name: 'LoadingTitle', type: 'string', desc: 'ข้อความหัวข้อใหญ่ตอนกำลังโหลด UI' },
+                    { name: 'LoadingSubtitle', type: 'string', desc: 'ข้อความรองด้านล่างตอนกำลังโหลด UI' },
+                    { name: 'Theme', type: 'string', desc: 'ธีมสีเริ่มต้น เช่น "Default", "Ocean", "Amethyst"' }
+                ],
+                code: `local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+
+-- สร้างหน้าต่างหลัก (Window)
+local Window = Rayfield:CreateWindow({
+   Name = "CyberHub V1 | Blox Fruits",
+   Icon = 0, -- ใช้ 0 หากไม่ต้องการใส่ไอคอนที่หัวหน้าต่าง
+   LoadingTitle = "CyberHub Interface",
+   LoadingSubtitle = "พัฒนาโดย Developer ไทย",
+   Theme = "Default", -- ธีมเริ่มต้น
+
+   DisableRayfieldPrompts = false,
+   DisableBuildWarnings = false
+})`,
+                previewType: 'window'
+            },
+            {
+                id: 4,
+                level: 'Beginner',
+                title: 'วิธีสร้าง Tab',
+                funcName: 'Window:CreateTab',
+                summary: 'สร้างแถบเมนูด้านข้าง (Tab) เพื่อแบ่งหมวดหมู่ของฟีเจอร์ต่างๆ ให้ผู้ใช้เลือกใช้งานได้ง่าย',
+                steps: [
+                    {
+                        title: 'เรียกใช้ Window:CreateTab(Name, Image)',
+                        desc: 'ใช้ตัวแปร Window ที่สร้างไว้ในบทที่แล้ว เรียกฟังก์ชัน :CreateTab() โดยใส่พารามิเตอร์ตัวแรกเป็นชื่อแท็บ และตัวที่สองเป็นไอคอน'
+                    },
+                    {
+                        title: 'การใส่ไอคอนให้ Tab',
+                        desc: 'สามารถใส่ได้ทั้งตัวเลข Roblox Asset ID (เช่น 4483362458) หรือใส่เป็นชื่อไอคอนจาก Lucide Icons แบบ String (เช่น "home", "swords", "settings")'
+                    },
+                    {
+                        title: 'เก็บค่าไว้ในตัวแปรแยกแต่ละแท็บ',
+                        desc: 'เช่น local MainTab = Window:CreateTab(...) เพื่อนำตัวแปร MainTab ไปใช้สร้างปุ่มหรือสวิตช์ภายในแท็บนั้นๆ ต่อไป'
+                    }
+                ],
+                params: [
+                    { name: 'Name (พารามิเตอร์ 1)', type: 'string', desc: 'ชื่อของแท็บที่แสดงบนเมนูด้านซ้าย' },
+                    { name: 'Image (พารามิเตอร์ 2)', type: 'number | string', desc: 'Asset ID รูปภาพของ Roblox หรือชื่อไอคอน Lucide' }
+                ],
+                code: `local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+local Window = Rayfield:CreateWindow({
+   Name = "Academy Demo",
+   LoadingTitle = "Loading...",
+   LoadingSubtitle = "Tabs Example"
+})
+
+-- สร้างแท็บที่ 1 โดยใช้ Roblox Asset ID
+local MainTab = Window:CreateTab("หน้าหลัก", 4483362458)
+
+-- สร้างแท็บที่ 2 โดยใช้ชื่อไอคอน Lucide
+local PlayerTab = Window:CreateTab("ผู้เล่น", "user")
+
+-- สร้างแท็บที่ 3 ตั้งค่า
+local SettingsTab = Window:CreateTab("ตั้งค่า", "settings")`,
+                previewType: 'tab'
+            },
+            {
+                id: 5,
+                level: 'Beginner',
+                title: 'วิธีสร้าง Section',
+                funcName: 'Tab:CreateSection',
+                summary: 'จัดกลุ่มองค์ประกอบภายใน Tab ด้วยหัวข้อ Section เพื่อความสวยงามและเป็นระเบียบ',
+                steps: [
+                    {
+                        title: 'ทำไมต้องมี Section?',
+                        desc: 'เมื่อใน 1 Tab มีปุ่มและสวิตช์จำนวนมาก การใส่ Section จะช่วยคั่นหมวดหมู่ย่อย เช่น แยกส่วน "Auto Farm" ออกจากส่วน "Auto Quest"'
+                    },
+                    {
+                        title: 'วิธีการสร้าง Section',
+                        desc: 'เรียกใช้ Tab:CreateSection("ชื่อหัวข้อ") ฟังก์ชันนี้จะแสดงข้อความหัวข้อเล็กๆ เหนือ Elements ที่ถูกสร้างต่อจากบรรทัดนี้'
+                    },
+                    {
+                        title: 'สามารถเปลี่ยนชื่อ Section ภายหลังได้',
+                        desc: 'หากเก็บ Section ไว้ในตัวแปร เช่น local Sec = Tab:CreateSection("เดิม") สามารถสั่ง Sec:Set("ชื่อใหม่") เพื่อเปลี่ยนข้อความแบบเรียลไทม์ได้'
+                    }
+                ],
+                params: [
+                    { name: 'Name (พารามิเตอร์ 1)', type: 'string', desc: 'ข้อความหัวข้อของ Section' },
+                    { name: 'Section:Set(NewName)', type: 'Method', desc: 'คำสั่งสำหรับอัปเดตข้อความหัวข้อในภายหลัง' }
+                ],
+                code: `local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+local Window = Rayfield:CreateWindow({ Name = "Section Demo", LoadingTitle = "Loading..." })
+local MainTab = Window:CreateTab("ฟาร์มอัตโนมัติ", "swords")
+
+-- สร้าง Section แรก
+local FarmSection = MainTab:CreateSection("ระบบฟาร์มเลเวล")
+
+MainTab:CreateButton({
+   Name = "เริ่มฟาร์มมอนสเตอร์",
+   Callback = function() print("Farming...") end
+})
+
+-- สร้าง Section ที่สองเพื่อคั่นหมวดหมู่
+local BossSection = MainTab:CreateSection("ระบบล่าบอส")
+
+MainTab:CreateButton({
+   Name = "วาปไปหาบอส",
+   Callback = function() print("Teleporting to Boss...") end
+})`,
+                previewType: 'section'
+            },
+            {
+                id: 6,
+                level: 'Beginner',
+                title: 'วิธีสร้าง Button',
+                funcName: 'Tab:CreateButton',
+                summary: 'สร้างปุ่มกด (Button) สำหรับสั่งให้โค้ดทำงานทันทีเมื่อผู้ใช้งานคลิก',
+                steps: [
+                    {
+                        title: 'โครงสร้างของ CreateButton',
+                        desc: 'เรียกใช้ Tab:CreateButton({ ... }) โดยกำหนด Name สำหรับชื่อปุ่ม และ Callback ซึ่งเป็นฟังก์ชันที่จะทำงานทุกครั้งที่ผู้ใช้กดปุ่ม'
+                    },
+                    {
+                        title: 'การเขียนโค้ดใน Callback',
+                        desc: 'โค้ดทุกอย่างที่อยู่ใน Callback = function() ... end จะยังไม่ทำงานจนกว่าผู้ใช้จะคลิกปุ่มนั้นบนหน้าจอ'
+                    },
+                    {
+                        title: 'การเปลี่ยนชื่อปุ่มระหว่างทำงาน',
+                        desc: 'หากเก็บปุ่มไว้ในตัวแปร local Btn = Tab:CreateButton(...) สามารถใช้ Btn:Set("ชื่อใหม่") เพื่ออัปเดตข้อความบนปุ่มได้'
+                    }
+                ],
+                params: [
+                    { name: 'Name', type: 'string', desc: 'ข้อความที่แสดงบนปุ่มกด' },
+                    { name: 'Callback', type: 'function', desc: 'ฟังก์ชันที่จะทำงานเมื่อปุ่มถูกคลิก' }
+                ],
+                code: `local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+local Window = Rayfield:CreateWindow({ Name = "Button Demo", LoadingTitle = "Loading..." })
+local MainTab = Window:CreateTab("หน้าหลัก", "home")
+
+-- สร้างปุ่มกดทั่วไป
+local KillButton = MainTab:CreateButton({
+   Name = "รีเซ็ตตัวละคร (Respawn)",
+   Callback = function()
+      -- โค้ดส่วนนี้จะทำงานเมื่อกดปุ่ม
+      local player = game.Players.LocalPlayer
+      if player and player.Character then
+          player.Character:BreakJoints()
+      end
+      print("รีเซ็ตตัวละครเรียบร้อย!")
+   end,
+})`,
+                previewType: 'button'
+            },
+            {
+                id: 7,
+                level: 'Beginner',
+                title: 'วิธีสร้าง Toggle',
+                funcName: 'Tab:CreateToggle',
+                summary: 'สร้างสวิตช์เปิด-ปิด (Toggle) สำหรับฟีเจอร์ที่ต้องทำงานต่อเนื่อง เช่น Auto Farm หรือ ESP',
+                steps: [
+                    {
+                        title: 'ทำความเข้าใจ Toggle และค่า Boolean',
+                        desc: 'Toggle คือปุ่มสลับสถานะ เปิด (true) และ ปิด (false) เหมาะสำหรับเปิด-ปิดระบบอัตโนมัติต่างๆ'
+                    },
+                    {
+                        title: 'การรับค่า Value ใน Callback',
+                        desc: 'ฟังก์ชัน Callback จะส่งพารามิเตอร์ Value (true หรือ false) กลับมาให้เสมอ เพื่อบอกสถานะปัจจุบันของสวิตช์'
+                    },
+                    {
+                        title: 'ความสำคัญของ Flag',
+                        desc: 'กำหนด Flag เป็นชื่อที่ไม่ซ้ำกัน (เช่น "AutoFarmToggle") เพื่อให้ระบบ Configuration สามารถบันทึกสถานะเปิด/ปิดไว้ใช้ในครั้งถัดไปได้'
+                    }
+                ],
+                params: [
+                    { name: 'Name', type: 'string', desc: 'ชื่อของสวิตช์เปิด-ปิด' },
+                    { name: 'CurrentValue', type: 'boolean', desc: 'สถานะเริ่มต้น (true = เปิด, false = ปิด)' },
+                    { name: 'Flag', type: 'string', desc: 'รหัสอ้างอิงเฉพาะตัวสำหรับระบบบันทึกการตั้งค่า' },
+                    { name: 'Callback', type: 'function(Value)', desc: 'ฟังก์ชันรับค่า Value (true/false) เมื่อกดสลับ' }
+                ],
+                code: `local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+local Window = Rayfield:CreateWindow({ Name = "Toggle Demo", LoadingTitle = "Loading..." })
+local MainTab = Window:CreateTab("ระบบอัตโนมัติ", "repeat")
+
+_G.AutoFarm = false
+
+local FarmToggle = MainTab:CreateToggle({
+   Name = "เปิดใช้งาน Auto Farm",
+   CurrentValue = false,
+   Flag = "AutoFarmFlag", -- ต้องไม่ซ้ำกับอันอื่น
+   Callback = function(Value)
+      _G.AutoFarm = Value
+      if Value then
+          print("สถานะ: เปิด Auto Farm")
+      else
+          print("สถานะ: ปิด Auto Farm")
+      end
+   end,
+})`,
+                previewType: 'toggle'
+            },
+            {
+                id: 8,
+                level: 'Beginner',
+                title: 'วิธีสร้าง Slider',
+                funcName: 'Tab:CreateSlider',
+                summary: 'สร้างแถบเลื่อนปรับค่าตัวเลข (Slider) เช่น ปรับความเร็วในการวิ่ง (WalkSpeed) หรือพลังกระโดด',
+                steps: [
+                    {
+                        title: 'การกำหนดช่วงตัวเลข (Range) และขั้นขยับ (Increment)',
+                        desc: 'Range รับค่าเป็น Table 2 ตัวคือ {ค่าต่ำสุด, ค่าสูงสุด} เช่น {16, 200} ส่วน Increment คือระยะห่างการเลื่อนทีละเท่าไหร่ เช่น 1 หรือ 0.5'
+                    },
+                    {
+                        title: 'การใส่หน่วยนับด้วย Suffix',
+                        desc: 'Suffix ช่วยเติมข้อความต่อท้ายตัวเลขให้ดูเข้าใจง่าย เช่น " Studs/s" หรือ " %"'
+                    },
+                    {
+                        title: 'นำค่า Value ไปใช้งานจริง',
+                        desc: 'ใน Callback(Value) ตัวแปร Value จะเป็นตัวเลขที่ผู้ใช้เลื่อนอยู่ ณ ขณะนั้น'
+                    }
+                ],
+                params: [
+                    { name: 'Name', type: 'string', desc: 'ชื่อหัวข้อของแถบเลื่อน' },
+                    { name: 'Range', type: 'table {min, max}', desc: 'ค่าต่ำสุดและค่าสูงสุด เช่น {16, 500}' },
+                    { name: 'Increment', type: 'number', desc: 'ความละเอียดในการเพิ่ม/ลดค่า เช่น 1' },
+                    { name: 'Suffix', type: 'string', desc: 'หน่วยต่อท้ายตัวเลข เช่น " Speed"' },
+                    { name: 'CurrentValue', type: 'number', desc: 'ค่าตัวเลขเริ่มต้น' },
+                    { name: 'Flag', type: 'string', desc: 'รหัสสำหรับระบบ Save Config' },
+                    { name: 'Callback', type: 'function(Value)', desc: 'ฟังก์ชันที่ทำงานเมื่อค่าตัวเลขเปลี่ยน' }
+                ],
+                code: `local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+local Window = Rayfield:CreateWindow({ Name = "Slider Demo", LoadingTitle = "Loading..." })
+local PlayerTab = Window:CreateTab("ตัวละคร", "user")
+
+-- สร้าง Slider ปรับความเร็วในการเดิน
+local SpeedSlider = PlayerTab:CreateSlider({
+   Name = "ความเร็วในการวิ่ง (WalkSpeed)",
+   Range = {16, 250},
+   Increment = 1,
+   Suffix = " Studs/s",
+   CurrentValue = 16,
+   Flag = "WalkSpeedSlider",
+   Callback = function(Value)
+      -- เปลี่ยนความเร็วตัวละครตามค่าที่เลื่อน
+      local char = game.Players.LocalPlayer.Character
+      if char and char:FindFirstChild("Humanoid") then
+          char.Humanoid.WalkSpeed = Value
+      end
+   end,
+})`,
+                previewType: 'slider'
+            },
+            {
+                id: 9,
+                level: 'Beginner',
+                title: 'วิธีสร้าง Dropdown',
+                funcName: 'Tab:CreateDropdown',
+                summary: 'สร้างเมนูตัวเลือกแบบเลื่อนลง (Dropdown) รองรับทั้งการเลือก 1 รายการ และการเลือกหลายรายการพร้อมกัน',
+                steps: [
+                    {
+                        title: 'กำหนดรายการตัวเลือกด้วย Options',
+                        desc: 'Options คือ Table ของ String ที่ต้องการให้แสดงในรายการ เช่น {"ดาบคู่", "หมัดมังกร", "ปืนใหญ่"}'
+                    },
+                    {
+                        title: 'รูปแบบข้อมูลที่ส่งกลับใน Callback (สำคัญ!)',
+                        desc: 'ใน Rayfield เวอร์ชันล่าสุด พารามิเตอร์ Options ใน Callback จะถูกส่งกลับมาเป็น Table (Array) เสมอ ดังนั้นหากเลือกอันเดียว ให้เข้าถึงค่าผ่าน Options[1]'
+                    },
+                    {
+                        title: 'การเปิดโหมดเลือกหลายรายการ (MultipleOptions)',
+                        desc: 'หากตั้งค่า MultipleOptions = true ผู้ใช้จะสามารถติ๊กเลือกได้หลายตัวเลือกพร้อมกัน'
+                    }
+                ],
+                params: [
+                    { name: 'Name', type: 'string', desc: 'ชื่อหัวข้อของ Dropdown' },
+                    { name: 'Options', type: 'table', desc: 'รายการตัวเลือกทั้งหมด เช่น {"A", "B", "C"}' },
+                    { name: 'CurrentOption', type: 'table', desc: 'ตัวเลือกเริ่มต้น เช่น {"A"}' },
+                    { name: 'MultipleOptions', type: 'boolean', desc: 'true หากอนุญาตให้เลือกหลายข้อพร้อมกัน' },
+                    { name: 'Flag', type: 'string', desc: 'รหัสอ้างอิงสำหรับ Save Config' },
+                    { name: 'Callback', type: 'function(Options)', desc: 'คืนค่า Table ของตัวเลือกที่ถูกเลือก' }
+                ],
+                code: `local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+local Window = Rayfield:CreateWindow({ Name = "Dropdown Demo", LoadingTitle = "Loading..." })
+local CombatTab = Window:CreateTab("การต่อสู้", "sword")
+
+local SelectedWeapon = "Combat"
+
+local WeaponDropdown = CombatTab:CreateDropdown({
+   Name = "เลือกอาวุธที่ใช้ฟาร์ม",
+   Options = {"Combat", "Katana", "Dual Katana", "Light Fruit"},
+   CurrentOption = {"Combat"},
+   MultipleOptions = false,
+   Flag = "WeaponDropdownFlag",
+   Callback = function(Options)
+      -- Options ส่งกลับมาเป็น Table ให้ดึงตัวที่ 1 ด้วย Options[1]
+      SelectedWeapon = Options[1]
+      print("คุณเลือกอาวุธ: " .. SelectedWeapon)
+   end,
+})`,
+                previewType: 'dropdown'
+            },
+            {
+                id: 10,
+                level: 'Beginner',
+                title: 'วิธีสร้าง Input',
+                funcName: 'Tab:CreateInput',
+                summary: 'สร้างช่องกรอกข้อความ (TextBox / Input) เพื่อให้ผู้ใช้พิมพ์ชื่อผู้เล่น โค้ด หรือตัวเลขที่ต้องการ',
+                steps: [
+                    {
+                        title: 'การใช้งาน CreateInput',
+                        desc: 'เหมาะสำหรับรับค่าที่ผู้ใช้ต้องพิมพ์เอง เช่น ชื่อผู้เล่นเป้าหมายที่จะวาปไปหา หรือจำนวนเงินที่ต้องการ'
+                    },
+                    {
+                        title: 'การตั้งค่า PlaceholderText และ RemoveTextAfterFocusLost',
+                        desc: 'PlaceholderText คือข้อความจางๆ แนะนำการพิมพ์ ส่วน RemoveTextAfterFocusLost หากตั้งเป็น false ข้อความที่พิมพ์จะยังคงค้างอยู่ในช่องหลังกด Enter'
+                    },
+                    {
+                        title: 'การทำงานของ Callback(Text)',
+                        desc: 'Callback จะทำงานเมื่อผู้ใช้พิมพ์เสร็จแล้วกดปุ่ม Enter หรือคลิกออกจากช่องพิมพ์ โดยส่งข้อความเป็น String ผ่านตัวแปร Text'
+                    }
+                ],
+                params: [
+                    { name: 'Name', type: 'string', desc: 'ชื่อหัวข้อของช่องกรอกข้อความ' },
+                    { name: 'CurrentValue', type: 'string', desc: 'ข้อความเริ่มต้นในช่อง' },
+                    { name: 'PlaceholderText', type: 'string', desc: 'ข้อความตัวอย่างจางๆ เมื่อช่องว่าง' },
+                    { name: 'RemoveTextAfterFocusLost', type: 'boolean', desc: 'ลบข้อความทิ้งหรือไม่หลังจากกด Enter' },
+                    { name: 'Flag', type: 'string', desc: 'รหัสสำหรับ Save Config' },
+                    { name: 'Callback', type: 'function(Text)', desc: 'คืนค่าข้อความที่ผู้ใช้พิมพ์เมื่อกดยืนยัน' }
+                ],
+                code: `local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+local Window = Rayfield:CreateWindow({ Name = "Input Demo", LoadingTitle = "Loading..." })
+local TeleportTab = Window:CreateTab("วาป", "compass")
+
+local PlayerInput = TeleportTab:CreateInput({
+   Name = "วาปไปหาผู้เล่น (พิมพ์ชื่อ)",
+   CurrentValue = "",
+   PlaceholderText = "ใส่ชื่อผู้เล่นที่นี่...",
+   RemoveTextAfterFocusLost = false,
+   Flag = "TargetPlayerInput",
+   Callback = function(Text)
+      print("กำลังค้นหาผู้เล่นชื่อ: " .. Text)
+      local target = game.Players:FindFirstChild(Text)
+      if target and target.Character then
+          game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = target.Character.HumanoidRootPart.CFrame
+      end
+   end,
+})`,
+                previewType: 'input'
+            },
+
+            // ---------------- INTERMEDIATE (11 - 18) ----------------
+            {
+                id: 11,
+                level: 'Intermediate',
+                title: 'การสร้าง Key System',
+                funcName: 'KeySystem & KeySettings',
+                summary: 'สร้างระบบใส่รหัสผ่าน (Key System) ก่อนเข้าใช้งานสคริปต์ พร้อมรองรับการดึง Key จากเว็บไซต์ภายนอก',
+                steps: [
+                    {
+                        title: 'เปิดใช้งาน KeySystem ใน CreateWindow',
+                        desc: 'ตั้งค่า KeySystem = true ภายใน Rayfield:CreateWindow() และเพิ่มตาราง KeySettings เพื่อกำหนดรายละเอียดหน้าต่างใส่คีย์'
+                    },
+                    {
+                        title: 'การกำหนดรหัสผ่าน (Key Table)',
+                        desc: 'พารามิเตอร์ Key รับค่าเป็น Table ของ String ทำให้สามารถตั้งรหัสผ่านได้หลายรหัสพร้อมกัน เช่น {"KEY2025", "VIP999"}'
+                    },
+                    {
+                        title: 'การบันทึกคีย์อัตโนมัติ (SaveKey) และดึงคีย์จากเว็บ (GrabKeyFromSite)',
+                        desc: 'หากตั้ง SaveKey = true เมื่อผู้ใช้ใส่คีย์ถูกครั้งแรก ระบบจะจำคีย์ไว้ในเครื่อง ไม่ต้องกรอกซ้ำอีก และถ้าตั้ง GrabKeyFromSite = true ช่อง Key จะใส่เป็น URL (Raw Pastebin/GitHub) แทน'
+                    }
+                ],
+                params: [
+                    { name: 'KeySystem', type: 'boolean', desc: 'ตั้งเป็น true เพื่อเปิดระบบใส่คีย์ก่อนเข้า UI' },
+                    { name: 'Title / Subtitle', type: 'string', desc: 'หัวข้อและคำอธิบายในหน้าต่างใส่คีย์' },
+                    { name: 'Note', type: 'string', desc: 'คำแนะนำวิธีรับคีย์ เช่น ลิงก์ Discord หรือ Linkvertise' },
+                    { name: 'FileName', type: 'string', desc: 'ชื่อไฟล์สำหรับบันทึกคีย์ลงเครื่องผู้ใช้' },
+                    { name: 'SaveKey', type: 'boolean', desc: 'จดจำคีย์ที่ถูกต้องไว้ใช้ครั้งต่อไปหรือไม่' },
+                    { name: 'GrabKeyFromSite', type: 'boolean', desc: 'true หากต้องการดึงคีย์จากลิงก์ Raw URL' },
+                    { name: 'Key', type: 'table', desc: 'รายการรหัสผ่านที่ถูกต้อง หรือ URL หากเปิด GrabKeyFromSite' }
+                ],
+                code: `local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+
+local Window = Rayfield:CreateWindow({
+   Name = "VIP Script Hub",
+   LoadingTitle = "ตรวจสอบสิทธิ์การใช้งาน...",
+   LoadingSubtitle = "Key System Active",
+   
+   -- เปิดใช้งานระบบ Key System
+   KeySystem = true,
+   KeySettings = {
+      Title = "ระบบยืนยันตัวตน (Key System)",
+      Subtitle = "กรุณากรอกคีย์เพื่อเข้าใช้งานสคริปต์",
+      Note = "รับคีย์ฟรีได้ที่ Discord: discord.gg/example",
+      FileName = "MyHub_SavedKey", -- ชื่อไฟล์เซฟคีย์
+      SaveKey = true, -- จำคีย์ไว้รอบหน้าไม่ต้องใส่ใหม่
+      GrabKeyFromSite = false, -- ตั้งเป็น true ถ้าดึงคีย์จากเว็บ Raw
+      Key = {"ACADEMY2025", "SIRIUS_VIP"} -- รายการคีย์ที่ใช้งานได้
+   }
+})`,
+                previewType: 'keysystem'
+            },
+            {
+                id: 12,
+                level: 'Intermediate',
+                title: 'การเปลี่ยน Theme',
+                funcName: 'Theme / ChangeTheme',
+                summary: 'ปรับแต่งโทนสีของหน้าต่าง Rayfield UI ด้วยธีมสำเร็จรูปที่มีให้เลือกมากมาย และคำสั่งเปลี่ยนธีมแบบเรียลไทม์',
+                steps: [
+                    {
+                        title: 'รายชื่อธีมมาตรฐานใน Rayfield',
+                        desc: 'Rayfield มีธีมสำเร็จรูปให้เลือก ได้แก่: "Default", "AmberGlow", "Amethyst", "Bloom", "DarkBlue", "Green", "Light", "Ocean", "Serenity"'
+                    },
+                    {
+                        title: 'การตั้งค่าธีมเริ่มต้น',
+                        desc: 'ใส่พารามิเตอร์ Theme = "Amethyst" ในตารางของ Rayfield:CreateWindow()'
+                    },
+                    {
+                        title: 'การเปลี่ยนธีมระหว่างรันสคริปต์ (Dynamic Theme)',
+                        desc: 'คุณสามารถสร้าง Dropdown ในแท็บตั้งค่า แล้วเรียกใช้คำสั่ง Window:ModifyTheme("ชื่อธีม") เพื่อให้ผู้ใช้กดเปลี่ยนสี UI ได้ทันที'
+                    }
+                ],
+                params: [
+                    { name: 'Theme', type: 'string', desc: 'ชื่อธีมใน CreateWindow เช่น "Ocean", "Amethyst", "DarkBlue"' },
+                    { name: 'Window:ModifyTheme(ThemeName)', type: 'Method', desc: 'เปลี่ยนธีมของหน้าต่างทันทีขณะเปิดใช้งาน' }
+                ],
+                code: `local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+
+local Window = Rayfield:CreateWindow({
+   Name = "Theme Customizer",
+   LoadingTitle = "Loading Themes...",
+   Theme = "Amethyst" -- กำหนดธีมเริ่มต้นเป็นสีม่วง Amethyst
+})
+
+local SettingsTab = Window:CreateTab("ตั้งค่า UI", "palette")
+
+-- สร้าง Dropdown ให้ผู้ใช้เปลี่ยนธีมได้เอง
+SettingsTab:CreateDropdown({
+   Name = "เลือกธีมสีหน้าต่าง",
+   Options = {"Default", "Amethyst", "Ocean", "DarkBlue", "Green", "AmberGlow", "Light"},
+   CurrentOption = {"Amethyst"},
+   MultipleOptions = false,
+   Callback = function(Options)
+      -- เปลี่ยนธีมทันทีตามที่เลือก
+      Window:ModifyTheme(Options[1])
+   end,
+})`,
+                previewType: 'theme'
+            },
+            {
+                id: 13,
+                level: 'Intermediate',
+                title: 'การสร้าง Notification',
+                funcName: 'Rayfield:Notify',
+                summary: 'แสดงกล่องข้อความแจ้งเตือนมุมขวาล่างของหน้าจอ (Toast Notification) พร้อมตั้งเวลาแสดงผลและไอคอน',
+                steps: [
+                    {
+                        title: 'เรียกใช้ Rayfield:Notify({})',
+                        desc: 'Notification เรียกผ่านตัวแปร Rayfield โดยตรง (ไม่ใช่ Window หรือ Tab) ทำให้สามารถแจ้งเตือนได้ทุกจังหวะของสคริปต์'
+                    },
+                    {
+                        title: 'กำหนดหัวข้อ เนื้อหา และระยะเวลา',
+                        desc: 'ใส่ Title (หัวข้อ), Content (รายละเอียด), Duration (จำนวนวินาทีที่จะแสดง) และ Image (ไอคอน)'
+                    },
+                    {
+                        title: 'การใช้งานจริง',
+                        desc: 'นิยมใช้แจ้งเตือนเมื่อโหลดสคริปต์เสร็จ, แจ้งเตือนเมื่อบอสเกิด, หรือแจ้งเตือนเมื่อผู้ใช้ใส่ค่าไม่ถูกต้อง'
+                    }
+                ],
+                params: [
+                    { name: 'Title', type: 'string', desc: 'หัวข้อตัวหนาของการแจ้งเตือน' },
+                    { name: 'Content', type: 'string', desc: 'ข้อความรายละเอียดด้านล่าง' },
+                    { name: 'Duration', type: 'number', desc: 'ระยะเวลาที่แสดงผล (หน่วยเป็นวินาที)' },
+                    { name: 'Image', type: 'number | string', desc: 'Asset ID หรือชื่อไอคอน Lucide เช่น "bell"' }
+                ],
+                code: `local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+local Window = Rayfield:CreateWindow({ Name = "Notify Demo", LoadingTitle = "Loading..." })
+local MainTab = Window:CreateTab("หน้าหลัก", "bell")
+
+-- แจ้งเตือนทันทีเมื่อโหลดเสร็จ
+Rayfield:Notify({
+   Title = "โหลดสคริปต์สำเร็จ!",
+   Content = "ยินดีต้อนรับสู่ Rayfield UI Academy พร้อมใช้งานแล้ว",
+   Duration = 5,
+   Image = "check-circle",
+})
+
+MainTab:CreateButton({
+   Name = "ทดสอบส่งการแจ้งเตือน",
+   Callback = function()
+      Rayfield:Notify({
+         Title = "ตรวจพบบอสเกิด!",
+         Content = "บอส Rip_Indra ได้ปรากฏตัวที่ปราสาทแล้ว",
+         Duration = 4.5,
+         Image = "alert-triangle",
+      })
+   end,
+})`,
+                previewType: 'notify'
+            },
+            {
+                id: 14,
+                level: 'Intermediate',
+                title: 'การสร้าง Paragraph',
+                funcName: 'Tab:CreateParagraph',
+                summary: 'สร้างกล่องข้อความแสดงข้อมูล คำอธิบาย หรืออัปเดตสถานะแบบเรียลไทม์ภายในแท็บ',
+                steps: [
+                    {
+                        title: 'จุดประสงค์ของ Paragraph',
+                        desc: 'ใช้สำหรับแสดงข้อความยาวๆ ที่กดไม่ได้ เช่น Changelog อัปเดตสคริปต์, วิธีใช้งาน, หรือแสดงสถานะสดๆ เช่น จำนวนเงิน/เลเวลปัจจุบัน'
+                    },
+                    {
+                        title: 'โครงสร้าง CreateParagraph',
+                        desc: 'กำหนด Title เป็นหัวข้อ และ Content เป็นเนื้อหา (สามารถขึ้นบรรทัดใหม่ได้ด้วย \\n)'
+                    },
+                    {
+                        title: 'การอัปเดตข้อความแบบเรียลไทม์ด้วย :Set()',
+                        desc: 'เก็บ Paragraph ไว้ในตัวแปร เช่น local StatusPara = Tab:CreateParagraph(...) แล้วใช้คำสั่ง StatusPara:Set({Title = "...", Content = "..."}) เพื่ออัปเดตข้อมูลตลอดเวลา'
+                    }
+                ],
+                params: [
+                    { name: 'Title', type: 'string', desc: 'หัวข้อของกล่องข้อความ' },
+                    { name: 'Content', type: 'string', desc: 'เนื้อหารายละเอียดภายในกล่อง' },
+                    { name: 'Paragraph:Set(Table)', type: 'Method', desc: 'อัปเดตทั้ง Title และ Content ใหม่' }
+                ],
+                code: `local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+local Window = Rayfield:CreateWindow({ Name = "Paragraph Demo", LoadingTitle = "Loading..." })
+local InfoTab = Window:CreateTab("ข้อมูล", "info")
+
+-- สร้างกล่องข้อความแสดงข้อมูล
+local StatusParagraph = InfoTab:CreateParagraph({
+   Title = "สถานะการทำงานปัจจุบัน",
+   Content = "สถานะ: รอคำสั่งจากผู้ใช้งาน...\nเซิร์ฟเวอร์: ปกติ (Ping 45ms)"
+})
+
+InfoTab:CreateButton({
+   Name = "อัปเดตข้อมูลสถานะ",
+   Callback = function()
+      -- เปลี่ยนข้อความใน Paragraph ทันที
+      StatusParagraph:Set({
+         Title = "สถานะการทำงานปัจจุบัน",
+         Content = "สถานะ: กำลังฟาร์มอัตโนมัติ!\nมอนสเตอร์ที่กำจัดแล้ว: 120 ตัว"
+      })
+   end,
+})`,
+                previewType: 'paragraph'
+            },
+            {
+                id: 15,
+                level: 'Intermediate',
+                title: 'การสร้าง Color Picker',
+                funcName: 'Tab:CreateColorPicker',
+                summary: 'สร้างตัวเลือกสี (RGB Color Picker) สำหรับปรับแต่งสี ESP, สีกรอบหรือสีเอฟเฟกต์ต่างๆ ในเกม',
+                steps: [
+                    {
+                        title: 'การใช้งาน Color3 ใน Roblox Lua',
+                        desc: 'พารามิเตอร์ Color รับค่าเป็นชนิด Color3 เช่น Color3.fromRGB(255, 0, 128) เพื่อกำหนดสีเริ่มต้น'
+                    },
+                    {
+                        title: 'การรับค่าสีใหม่ใน Callback(Value)',
+                        desc: 'เมื่อผู้ใช้เลื่อนวงล้อสี ตัวแปร Value ที่ส่งเข้ามาใน Callback จะเป็นชนิด Color3 ทันที สามารถนำไปใส่ใน Highlight.FillColor หรือ Drawing.Color ได้เลย'
+                    },
+                    {
+                        title: 'การเซฟค่าสีด้วย Flag',
+                        desc: 'Rayfield รองรับการแปลง Color3 เป็นข้อมูลเซฟลงไฟล์ Config ให้อัตโนมัติเมื่อกำหนด Flag'
+                    }
+                ],
+                params: [
+                    { name: 'Name', type: 'string', desc: 'ชื่อของตัวเลือกสี' },
+                    { name: 'Color', type: 'Color3', desc: 'สีเริ่มต้น เช่น Color3.fromRGB(0, 255, 255)' },
+                    { name: 'Flag', type: 'string', desc: 'รหัสสำหรับ Save Config' },
+                    { name: 'Callback', type: 'function(Value)', desc: 'คืนค่า Color3 ที่ผู้ใช้เลือก' }
+                ],
+                code: `local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+local Window = Rayfield:CreateWindow({ Name = "ColorPicker Demo", LoadingTitle = "Loading..." })
+local VisualTab = Window:CreateTab("มุมมอง (ESP)", "eye")
+
+_G.ESPColor = Color3.fromRGB(139, 92, 246)
+
+local ESPColorPicker = VisualTab:CreateColorPicker({
+   Name = "เลือกสีกรอบผู้เล่น (ESP Color)",
+   Color = Color3.fromRGB(139, 92, 246),
+   Flag = "ESPColorFlag",
+   Callback = function(Value)
+      -- Value เป็นชนิด Color3 พร้อมใช้งานทันที
+      _G.ESPColor = Value
+      print("เปลี่ยนสี ESP เป็น R:", math.floor(Value.R*255), "G:", math.floor(Value.G*255), "B:", math.floor(Value.B*255))
+   end
+})`,
+                previewType: 'colorpicker'
+            },
+            {
+                id: 16,
+                level: 'Intermediate',
+                title: 'การสร้าง Keybind',
+                funcName: 'Tab:CreateKeybind',
+                summary: 'สร้างปุ่มลัดคีย์บอร์ด (Keybind) เพื่อให้ผู้ใช้กดปุ่มบนคีย์บอร์ดเพื่อสั่งงานสคริปต์ได้รวดเร็ว',
+                steps: [
+                    {
+                        title: 'กำหนดปุ่มเริ่มต้นด้วย CurrentKeybind',
+                        desc: 'ใส่เป็นตัวอักษรชื่อปุ่มบนคีย์บอร์ด เช่น "F", "G", "LeftControl", "RightShift"'
+                    },
+                    {
+                        title: 'โหมดกดค้าง (HoldToInteract)',
+                        desc: 'หากตั้ง HoldToInteract = false จะทำงานแบบกด 1 ครั้งเพื่อสั่งงาน แต่ถ้าตั้งเป็น true จะทำงานเฉพาะตอนกดปุ่มค้างไว้'
+                    },
+                    {
+                        title: 'Callback(Keybind)',
+                        desc: 'ฟังก์ชัน Callback จะถูกเรียกทำงานทุกครั้งที่ผู้ใช้กดคีย์ลัดที่ตั้งไว้'
+                    }
+                ],
+                params: [
+                    { name: 'Name', type: 'string', desc: 'ชื่อคำสั่งของปุ่มลัด' },
+                    { name: 'CurrentKeybind', type: 'string', desc: 'ชื่อปุ่มคีย์บอร์ดเริ่มต้น เช่น "Q", "E", "F"' },
+                    { name: 'HoldToInteract', type: 'boolean', desc: 'true = ต้องกดค้าง, false = กดครั้งเดียว' },
+                    { name: 'Flag', type: 'string', desc: 'รหัสสำหรับ Save Config' },
+                    { name: 'Callback', type: 'function(Keybind)', desc: 'ทำงานเมื่อกดปุ่มลัดที่กำหนด' }
+                ],
+                code: `local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+local Window = Rayfield:CreateWindow({ Name = "Keybind Demo", LoadingTitle = "Loading..." })
+local MovementTab = Window:CreateTab("การเคลื่อนที่", "zap")
+
+local FlyEnabled = false
+
+local FlyKeybind = MovementTab:CreateKeybind({
+   Name = "ปุ่มลัดเปิด/ปิดระบบบิน (Fly)",
+   CurrentKeybind = "F",
+   HoldToInteract = false,
+   Flag = "FlyKeybindFlag",
+   Callback = function(Keybind)
+      FlyEnabled = not FlyEnabled
+      print("กดปุ่มลัด! สถานะบินตอนนี้:", FlyEnabled)
+   end,
+})`,
+                previewType: 'keybind'
+            },
+            {
+                id: 17,
+                level: 'Intermediate',
+                title: 'การจัดการ Callback',
+                funcName: 'Callback Architecture',
+                summary: 'เทคนิคการเขียน Callback ที่ปลอดภัย ไม่ทำให้ UI ค้างเมื่อรันลูป while true do ด้วย task.spawn',
+                steps: [
+                    {
+                        title: 'ข้อควรระวังร้ายแรง: ห้ามรัน Infinite Loop ใน Callback ตรงๆ!',
+                        desc: 'หากคุณเขียน while _G.Farm do ... end ใน Callback โดยตรง จะทำให้ Thread หลักของ UI ค้าง (Freeze) กดปุ่มอื่นไม่ได้อีกเลย'
+                    },
+                    {
+                        title: 'ทางแก้ที่ถูกต้อง: ใช้ task.spawn() และ task.wait()',
+                        desc: 'ครอบลูปการทำงานด้วย task.spawn(function() ... end) เพื่อแยกการทำงานไปอีก Thread หนึ่ง ทำให้หน้าต่าง Rayfield ยังลื่นไหล 100%'
+                    },
+                    {
+                        title: 'การเช็กเงื่อนไขป้องกันลูปซ้อน',
+                        desc: 'ใช้ตัวแปร State ควบคุม inside while loop เช่น while _G.AutoFarm do task.wait(0.1) ... end เพื่อให้หยุดทำงานทันทีเมื่อปิด Toggle'
+                    }
+                ],
+                params: [
+                    { name: 'task.spawn(fn)', type: 'Roblox Task', desc: 'สร้าง Thread ใหม่ทันทีโดยไม่บล็อกการทำงานของ UI' },
+                    { name: 'task.wait(sec)', type: 'Roblox Task', desc: 'หน่วงเวลาอย่างแม่นยำ ป้องกันเกมค้าง/แครช' }
+                ],
+                code: `local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+local Window = Rayfield:CreateWindow({ Name = "Callback Best Practice", LoadingTitle = "Loading..." })
+local MainTab = Window:CreateTab("หน้าหลัก", "cpu")
+
+local IsFarming = false
+
+MainTab:CreateToggle({
+   Name = "Auto Collect Coins (แบบไม่ทำให้ UI ค้าง)",
+   CurrentValue = false,
+   Flag = "SafeFarmFlag",
+   Callback = function(Value)
+      IsFarming = Value
+      
+      -- ใช้ task.spawn แยก Thread เสมอเมื่อมีลูป!
+      if IsFarming then
+          task.spawn(function()
+              while IsFarming do
+                  -- จำลองการทำงานเก็บเหรียญ
+                  print("กำลังเก็บเหรียญอัตโนมัติ...")
+                  task.wait(0.5) -- หน่วงเวลาเสมอเพื่อไม่ให้เกมค้าง
+              end
+              print("หยุดลูปอย่างปลอดภัยแล้ว")
+          end)
+      end
+   end,
+})`,
+                previewType: 'callback'
+            },
+            {
+                id: 18,
+                level: 'Intermediate',
+                title: 'การจัดระเบียบโค้ด',
+                funcName: 'Code Structure',
+                summary: 'วางโครงสร้างสคริปต์ขนาดใหญ่ให้สะอาด อ่านง่าย แก้ไขสะดวก ด้วยตาราง Settings และฟังก์ชันแยกส่วน',
+                steps: [
+                    {
+                        title: 'แยกตารางเก็บค่าตั้งต้น (Config Table)',
+                        desc: 'แทนที่จะใช้ _G กระจัดกระจาย ให้สร้าง local Config = { AutoFarm = false, Speed = 16, Weapon = "Sword" } ไว้ด้านบนสุดของไฟล์'
+                    },
+                    {
+                        title: 'แยก Logic การทำงานออกจากโค้ดสร้าง UI',
+                        desc: 'เขียนฟังก์ชันการทำงานหลักแยกไว้ เช่น local function StartFarming() ... end แล้วค่อยเรียกใช้ใน Callback ของ UI ทำให้โค้ดสะอาดเหมือนมืออาชีพ'
+                    },
+                    {
+                        title: 'การแบ่งหมวดหมู่ด้วย Comment Header',
+                        desc: 'ใช้คอมเมนต์แบ่งโซนชัดเจน: --[[ SERVICES ]], --[[ VARIABLES ]], --[[ FUNCTIONS ]], --[[ UI SETUP ]]'
+                    }
+                ],
+                params: [
+                    { name: 'local Config = {}', type: 'Table', desc: 'ศูนย์รวมสถานะทั้งหมดของสคริปต์ในที่เดียว' },
+                    { name: 'Modular Functions', type: 'Pattern', desc: 'แยกโค้ดระบบเกมออกจากโค้ดส่วนติดต่อผู้ใช้' }
+                ],
+                code: `--[[ 1. SERVICES & LIBRARIES ]]--
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+
+--[[ 2. CONFIGURATION TABLE ]]--
+local Settings = {
+    AutoClick = false,
+    ClickDelay = 0.2,
+    WalkSpeed = 16
+}
+
+--[[ 3. CORE FUNCTIONS ]]--
+local function UpdateMovement()
+    local char = LocalPlayer.Character
+    if char and char:FindFirstChild("Humanoid") then
+        char.Humanoid.WalkSpeed = Settings.WalkSpeed
+    end
+end
+
+--[[ 4. UI INITIALIZATION ]]--
+local Window = Rayfield:CreateWindow({ Name = "Clean Architecture", LoadingTitle = "Loading..." })
+local MainTab = Window:CreateTab("หลัก", "layers")
+
+MainTab:CreateSlider({
+    Name = "ความเร็วเดิน",
+    Range = {16, 150},
+    Increment = 1,
+    CurrentValue = Settings.WalkSpeed,
+    Callback = function(Val)
+        Settings.WalkSpeed = Val
+        UpdateMovement()
+    end
+})`,
+                previewType: 'organize'
+            },
+
+            // ---------------- ADVANCED (19 - 23) ----------------
+            {
+                id: 19,
+                level: 'Advanced',
+                title: 'การสร้าง GUI หลายหน้า',
+                funcName: 'Multi-Tab Architecture',
+                summary: 'ออกแบบสถาปัตยกรรม GUI ระดับ Full-Featured Hub ที่มีหลายแท็บ หลาย Section ครบทุกหมวดหมู่',
+                steps: [
+                    {
+                        title: 'การวางแผน UX/UI สำหรับสคริปต์ขนาดใหญ่',
+                        desc: 'แบ่งแท็บตามหน้าที่ชัดเจน: 1. Home/Info (ข้อมูลผู้ใช้ & สถานะ) 2. Main/Farm (ฟีเจอร์หลัก) 3. Combat/Teleport (ต่อสู้และวาป) 4. Visuals (ESP) 5. Settings (ตั้งค่า UI & Config)'
+                    },
+                    {
+                        title: 'การใช้ Section และ Divider แบ่งสัดส่วน',
+                        desc: 'ในแต่ละ Tab ควรมี 2-3 Sections เพื่อไม่ให้ผู้ใช้เลื่อนหาปุ่มยากจนเกินไป'
+                    },
+                    {
+                        title: 'การดึงข้อมูลผู้เล่นมาแสดงในหน้าแรก',
+                        desc: 'ใช้ game.Players.LocalPlayer.Name และ game.PlaceId มาแสดงใน Paragraph หน้าแรกเพื่อความโปร'
+                    }
+                ],
+                params: [
+                    { name: 'Multi-Tab Pattern', type: 'Architecture', desc: 'การจัดการตัวแปร Tab หลายตัวพร้อมกันอย่างเป็นระบบ' },
+                    { name: 'Divider (CreateDivider)', type: 'Element', desc: 'เส้นคั่นแนวนอนสำหรับแยก Element ใน Rayfield เวอร์ชันใหม่' }
+                ],
+                code: `local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+local Player = game.Players.LocalPlayer
+
+local Window = Rayfield:CreateWindow({
+   Name = "NovaHub Enterprise | All-In-One",
+   LoadingTitle = "NovaHub Architecture",
+   LoadingSubtitle = "Multi-Tab System",
+   Theme = "Ocean"
+})
+
+-- สร้างหลายแท็บตามหมวดหมู่
+local HomeTab     = Window:CreateTab("หน้าแรก", "home")
+local FarmTab     = Window:CreateTab("ออโต้ฟาร์ม", "swords")
+local TeleportTab = Window:CreateTab("วาปสถานที่", "map-pin")
+local VisualTab   = Window:CreateTab("มองทะลุ", "eye")
+local MiscTab     = Window:CreateTab("ตั้งค่า", "settings")
+
+-- ตกแต่งหน้าแรก
+HomeTab:CreateSection("ข้อมูลผู้ใช้งาน")
+HomeTab:CreateParagraph({
+   Title = "สวัสดีคุณ " .. Player.Name,
+   Content = "User ID: " .. tostring(Player.UserId) .. "\nสถานะสมาชิก: VIP Access"
+})
+
+-- ตกแต่งหน้าฟาร์ม
+FarmTab:CreateSection("ตั้งค่าการฟาร์ม")
+FarmTab:CreateToggle({ Name = "เปิด Auto Farm", CurrentValue = false, Callback = function() end })
+FarmTab:CreateDropdown({ Name = "เลือกจุดฟาร์ม", Options = {"เกาะเริ่มต้น", "เกาะหิมะ", "เกาะลาวา"}, CurrentOption = {"เกาะเริ่มต้น"}, Callback = function() end })
+
+-- ตกแต่งหน้าตั้งค่า
+MiscTab:CreateSection("จัดการหน้าต่าง")
+MiscTab:CreateButton({ Name = "ปิด UI (Destroy)", Callback = function() Rayfield:Destroy() end })`,
+                previewType: 'multitab'
+            },
+            {
+                id: 20,
+                level: 'Advanced',
+                title: 'การจัดการ Configuration',
+                funcName: 'ConfigurationSaving',
+                summary: 'ตั้งค่าระบบบันทึกการตั้งค่าอัตโนมัติลงในโฟลเดอร์ Workspace ของ Executor',
+                steps: [
+                    {
+                        title: 'เปิดใช้งาน ConfigurationSaving ใน CreateWindow',
+                        desc: 'เพิ่มตาราง ConfigurationSaving = { Enabled = true, FolderName = "ชื่อโฟลเดอร์", FileName = "ชื่อไฟล์" } ใน CreateWindow'
+                    },
+                    {
+                        title: 'โครงสร้างการเก็บไฟล์ของ Rayfield',
+                        desc: 'เมื่อเปิดใช้งาน Rayfield จะสร้างโฟลเดอร์ชื่อตาม FolderName ไว้ในโฟลเดอร์ workspace ของตัวรัน (Executor) และบันทึกค่าทุก Element ที่มี Flag เป็นไฟล์ .rfld'
+                    },
+                    {
+                        title: 'กฎเหล็กของ Flag',
+                        desc: 'ทุก Element (Toggle, Slider, Dropdown, Input, ColorPicker, Keybind) ที่ต้องการให้บันทึกค่าได้ **ต้องมี Flag ที่ชื่อไม่ซ้ำกันเลยแม้แต่ตัวเดียว**'
+                    }
+                ],
+                params: [
+                    { name: 'Enabled', type: 'boolean', desc: 'ตั้งเป็น true เพื่อเปิดระบบบันทึก Config อัตโนมัติ' },
+                    { name: 'FolderName', type: 'string', desc: 'ชื่อโฟลเดอร์ที่จะสร้างใน workspace ของ Executor' },
+                    { name: 'FileName', type: 'string', desc: 'ชื่อไฟล์ Config หลัก (ไม่ต้องใส่นามสกุลไฟล์)' }
+                ],
+                code: `local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+
+local Window = Rayfield:CreateWindow({
+   Name = "Config System Pro",
+   LoadingTitle = "กำลังโหลดการตั้งค่า...",
+   LoadingSubtitle = "Auto Config Enabled",
+   
+   -- ตั้งค่าระบบบันทึกข้อมูลอัตโนมัติ
+   ConfigurationSaving = {
+      Enabled = true,
+      FolderName = "RayfieldAcademyHub", -- ชื่อโฟลเดอร์ใน workspace
+      FileName = "PlayerConfig_V1"        -- ชื่อไฟล์บันทึกค่า
+   }
+})
+
+local MainTab = Window:CreateTab("การตั้งค่า", "save")
+
+-- Element ทุกตัวที่มี Flag จะถูกเซฟลงไฟล์ให้อัตโนมัติ!
+MainTab:CreateToggle({
+   Name = "Auto Save Toggle",
+   CurrentValue = false,
+   Flag = "UniqueToggle_01", -- ห้ามซ้ำเด็ดขาด
+   Callback = function(Value)
+      print("ค่าถูกบันทึกอัตโนมัติ:", Value)
+   end
+})`,
+                previewType: 'config'
+            },
+            {
+                id: 21,
+                level: 'Advanced',
+                title: 'การบันทึกค่าการตั้งค่า',
+                funcName: 'Rayfield:LoadConfiguration & Flags',
+                summary: 'เรียกโหลดค่าที่บันทึกไว้กลับมาใช้งานทันทีที่เปิดสคริปต์ และวิธีอ่านค่าจากตัวแปร Rayfield.Flags',
+                steps: [
+                    {
+                        title: 'วางคำสั่ง Rayfield:LoadConfiguration() ไว้บรรทัดสุดท้ายสุด!',
+                        desc: 'สำคัญมาก: คุณต้องสร้าง Window, Tab และ Elements ทั้งหมดให้เสร็จก่อน แล้วค่อยวางคำสั่ง Rayfield:LoadConfiguration() ไว้บรรทัดล่างสุดของสคริปต์ เพื่อให้ UI ปรับค่าตามไฟล์ที่เซฟไว้'
+                    },
+                    {
+                        title: 'การเข้าถึงค่าปัจจุบันผ่าน Rayfield.Flags',
+                        desc: 'คุณสามารถดึงค่าของ Element ใดๆ ก็ได้ตลอดเวลาผ่าน Rayfield.Flags["ชื่อFlag"].CurrentValue โดยไม่ต้องสร้างตัวแปรแยกให้ยุ่งยาก'
+                    },
+                    {
+                        title: 'การสั่งเปลี่ยนค่าผ่านโค้ดด้วย :Set()',
+                        desc: 'หากต้องการสร้างปุ่ม "Reset Default" สามารถเรียก Toggle:Set(false) หรือ Slider:Set(16) ซึ่งจะอัปเดตทั้งหน้าจอและไฟล์ Config'
+                    }
+                ],
+                params: [
+                    { name: 'Rayfield:LoadConfiguration()', type: 'Method', desc: 'โหลดค่าจากไฟล์มาใส่ใน Elements ทั้งหมด (วางไว้ท้ายสุดของไฟล์)' },
+                    { name: 'Rayfield.Flags["FlagName"]', type: 'Table', desc: 'เข้าถึง Object และ CurrentValue ของ Element นั้นๆ ได้จากทุกที่' }
+                ],
+                code: `local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+
+local Window = Rayfield:CreateWindow({
+   Name = "Load Config Demo",
+   LoadingTitle = "Loading...",
+   ConfigurationSaving = {
+      Enabled = true,
+      FolderName = "AcademyConfigs",
+      FileName = "MainSave"
+   }
+})
+
+local Tab = Window:CreateTab("หลัก", "sliders")
+
+local SpeedSlider = Tab:CreateSlider({
+   Name = "ความเร็วเดิน",
+   Range = {16, 200},
+   Increment = 1,
+   CurrentValue = 16,
+   Flag = "SavedWalkSpeed",
+   Callback = function(Val) end
+})
+
+Tab:CreateButton({
+   Name = "อ่านค่าจาก Rayfield.Flags",
+   Callback = function()
+      -- ดึงค่าล่าสุดจาก Flag โดยตรง
+      local currentSpd = Rayfield.Flags["SavedWalkSpeed"].CurrentValue
+      print("ค่าความเร็วที่บันทึกไว้คือ:", currentSpd)
+   end
+})
+
+-- [สำคัญ] ต้องวางบรรทัดนี้ไว้ล่างสุดหลังจากสร้าง UI ครบทุกตัวแล้ว!
+Rayfield:LoadConfiguration()`,
+                previewType: 'loadconfig'
+            },
+            {
+                id: 22,
+                level: 'Advanced',
+                title: 'การสร้าง UI ที่มีหลายฟังก์ชัน',
+                funcName: 'Complete Production Script',
+                summary: 'รวมทุกความรู้ตั้งแต่ต้นจนจบ สร้างสคริปต์ Rayfield UI ที่สมบูรณ์แบบพร้อมใช้งานจริงใน Roblox',
+                steps: [
+                    {
+                        title: 'รวมองค์ประกอบระดับ Production',
+                        desc: 'ในบทนี้เราจะรวม KeySystem + ConfigurationSaving + Multi-Tab + Safe task.spawn Loops + Notifications + LoadConfiguration เข้าด้วยกันในสคริปต์เดียว'
+                    },
+                    {
+                        title: 'การป้องกัน Error เมื่อตัวละครตาย (CharacterAdded)',
+                        desc: 'เมื่อตั้งค่าความเร็วเดินหรือกระโดด หากตัวละครตายแล้วเกิดใหม่ ค่าจะรีเซ็ต เราจึงต้องเชื่อมต่อ Event CharacterAdded เพื่อตั้งค่าให้อัตโนมัติ'
+                    },
+                    {
+                        title: 'พร้อมนำไปต่อยอดสร้าง Hub ของคุณเอง',
+                        desc: 'คุณสามารถคัดลอกเทมเพลตนี้ไปเปลี่ยนชื่อและใส่ฟังก์ชันของแมพที่คุณต้องการได้ทันที'
+                    }
+                ],
+                params: [
+                    { name: 'Production Template', type: 'Full Script', desc: 'โครงสร้างสคริปต์มาตรฐานสำหรับแจกจ่ายหรือจำหน่าย' }
+                ],
+                code: `-- ==========================================
+-- RAYFIELD UI ACADEMY - COMPLETE HUB TEMPLATE
+-- ==========================================
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+
+local Window = Rayfield:CreateWindow({
+   Name = "ApexHub | Pro Edition",
+   LoadingTitle = "ApexHub Loading...",
+   LoadingSubtitle = "Powered by Rayfield UI",
+   Theme = "Amethyst",
+   ConfigurationSaving = {
+      Enabled = true,
+      FolderName = "ApexHubData",
+      FileName = "UserSettings"
+   },
+   KeySystem = false
+})
+
+-- Tabs
+local MainTab = Window:CreateTab("ออโต้ฟาร์ม", "swords")
+local PlayerTab = Window:CreateTab("ผู้เล่น", "user")
+local SettingsTab = Window:CreateTab("ตั้งค่า", "settings")
+
+-- Main Tab
+MainTab:CreateSection("ระบบฟาร์มหลัก")
+MainTab:CreateToggle({
+   Name = "เปิดใช้งาน Auto Farm",
+   CurrentValue = false,
+   Flag = "Apex_AutoFarm",
+   Callback = function(Value)
+      if Value then
+         task.spawn(function()
+            while Rayfield.Flags["Apex_AutoFarm"].CurrentValue do
+               -- ใส่โค้ดฟาร์มที่นี่
+               task.wait(0.2)
+            end
+         end)
+      end
+   end
+})
+
+-- Player Tab
+PlayerTab:CreateSection("ปรับแต่งความสามารถ")
+PlayerTab:CreateSlider({
+   Name = "ความเร็วในการวิ่ง",
+   Range = {16, 200},
+   Increment = 1,
+   Suffix = " WS",
+   CurrentValue = 16,
+   Flag = "Apex_WalkSpeed",
+   Callback = function(Value)
+      if LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("Humanoid") then
+         LocalPlayer.Character.Humanoid.WalkSpeed = Value
+      end
+   end
+})
+
+-- Settings Tab
+SettingsTab:CreateSection("จัดการระบบ")
+SettingsTab:CreateButton({
+   Name = "ปิดหน้าต่าง UI (Destroy)",
+   Callback = function()
+      Rayfield:Destroy()
+   end
+})
+
+Rayfield:Notify({
+   Title = "ApexHub พร้อมใช้งาน!",
+   Content = "กดปุ่ม K เพื่อซ่อนหรือแสดงหน้าต่างเมนู",
+   Duration = 5,
+   Image = "sparkles"
+})
+
+Rayfield:LoadConfiguration()`,
+                previewType: 'complete'
+            },
+            {
+                id: 23,
+                level: 'Advanced',
+                title: 'การแก้ไข Error และ Debugging',
+                funcName: 'pcall & Rayfield:Destroy',
+                summary: 'วิธีตรวจสอบข้อผิดพลาดด้วย F9 Console, การใช้ pcall ป้องกันสคริปต์พัง และการล้าง UI เก่าด้วย Rayfield:Destroy()',
+                steps: [
+                    {
+                        title: 'การเปิด Developer Console (กด F9 ในเกม)',
+                        desc: 'เมื่อรันสคริปต์แล้ว UI ไม่ขึ้น ให้กดปุ่ม F9 บนคีย์บอร์ด (หรือพิมพ์ /console ในแชท) แล้วดูแท็บ Client เพื่ออ่านข้อความ Error สีแดง'
+                    },
+                    {
+                        title: 'การใช้ pcall (Protected Call) ดักจับ Error',
+                        desc: 'ครอบโค้ดที่เสี่ยงต่อการเกิด Error (เช่น การโหลด Library หรือการหา Object ในเกม) ด้วย local success, err = pcall(function() ... end) เพื่อไม่ให้สคริปต์หยุดทำงานกลางคัน'
+                    },
+                    {
+                        title: 'การล้าง UI เก่าก่อนรันใหม่ด้วย Rayfield:Destroy()',
+                        desc: 'หากรันสคริปต์ซ้ำหลายรอบอาจเกิด UI ซ้อนกัน ควรสร้างปุ่มสำหรับเรียก Rayfield:Destroy() เพื่อทำลาย UI ออกจากหน้าจออย่างสมบูรณ์'
+                    }
+                ],
+                params: [
+                    { name: 'pcall(fn)', type: 'Lua Built-in', desc: 'รันฟังก์ชันแบบป้องกัน Error คืนค่า (success, result)' },
+                    { name: 'Rayfield:Destroy()', type: 'Method', desc: 'ลบหน้าต่าง Rayfield UI และหยุดการทำงานทั้งหมดทันที' },
+                    { name: 'warn(...) / print(...)', type: 'Lua Built-in', desc: 'แสดงข้อความดีบักใน F9 Console (warn จะเป็นสีเหลือง)' }
+                ],
+                code: `-- 1. ใช้ pcall ป้องกัน Error ตอนโหลด Library
+local success, Rayfield = pcall(function()
+    return loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+end)
+
+if not success or not Rayfield then
+    warn("[Debug] ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ Rayfield ได้:", Rayfield)
+    return
+end
+
+local Window = Rayfield:CreateWindow({
+   Name = "Debug & Safe Mode",
+   LoadingTitle = "Safe Execution..."
+})
+
+local DebugTab = Window:CreateTab("ดีบักระบบ", "bug")
+
+DebugTab:CreateButton({
+   Name = "ทดสอบรันโค้ดแบบปลอดภัย (pcall)",
+   Callback = function()
+      local ok, errorMsg = pcall(function()
+          -- จำลองการหา Object ที่อาจไม่มีอยู่จริง
+          local part = workspace:WaitForChild("BossSpawn", 2)
+          print("พบตำแหน่งบอส:", part.Position)
+      end)
+      
+      if not ok then
+          Rayfield:Notify({
+              Title = "ตรวจพบข้อผิดพลาด (จัดการแล้ว)",
+              Content = "สาเหตุ: " .. tostring(errorMsg),
+              Duration = 4
+          })
+      end
+   end
+})
+
+DebugTab:CreateButton({
+   Name = "ทำลาย UI ทั้งหมด (Destroy)",
+   Callback = function()
+      Rayfield:Destroy()
+   end
+})`,
+                previewType: 'debug'
+            }
+        ];
+
+        // =========================================================================
+        // 2. GLOSSARY & FAQ DATA
+        // =========================================================================
+        const GLOSSARY_DATA = [
+            { term: 'Callback', category: 'Rayfield / Lua', desc: 'ฟังก์ชันที่จะถูกเรียกให้ทำงานอัตโนมัติเมื่อเกิดเหตุการณ์บางอย่างขึ้น เช่น เมื่อผู้ใช้กด Button, สลับ Toggle หรือเลื่อน Slider', example: 'Callback = function(Value) print(Value) end' },
+            { term: 'Flag', category: 'Rayfield API', desc: 'รหัสชื่อเฉพาะตัว (String) ที่กำหนดให้แต่ละ Element เพื่อใช้เป็นคีย์ในการบันทึกและโหลดค่าการตั้งค่า (ConfigurationSaving) ห้ามตั้งชื่อซ้ำกัน', example: 'Flag = "AutoFarmToggle_1"' },
+            { term: 'loadstring', category: 'Roblox Lua', desc: 'ฟังก์ชันสำหรับแปลงข้อความโค้ด Lua (String) ให้กลายเป็นฟังก์ชันที่สามารถรันได้จริง มักใช้คู่กับ game:HttpGet() เพื่อโหลด Library จากอินเทอร์เน็ต', example: 'local Rayfield = loadstring(game:HttpGet("..."))()' },
+            { term: 'Table ({})', category: 'Lua Core', desc: 'โครงสร้างข้อมูลหลักเพียงชนิดเดียวในภาษา Lua ใช้เก็บได้ทั้ง Array (รายการ) และ Dictionary (Key-Value) ซึ่ง Rayfield ใช้รับค่าพารามิเตอร์ทั้งหมด', example: 'local Settings = { Speed = 50, Enabled = true }' },
+            { term: 'local', category: 'Lua Core', desc: 'คำสั่งประกาศตัวแปรแบบเฉพาะขอบเขต (Local Scope) ทำงานได้เร็วกว่าตัวแปร Global และไม่เสี่ยงต่อการถูกสคริปต์อื่นเขียนทับ', example: 'local Window = Rayfield:CreateWindow({...})' },
+            { term: 'task.spawn', category: 'Roblox Task Library', desc: 'คำสั่งสร้าง Thread ใหม่เพื่อรันฟังก์ชันทันทีโดยไม่รอให้จบก่อน สำคัญมากเมื่อต้องรันลูป while ใน Callback เพื่อไม่ให้หน้าจอ UI ค้าง', example: 'task.spawn(function() while true do task.wait(1) end end)' },
+            { term: 'Color3', category: 'Roblox DataType', desc: 'ชนิดข้อมูลสำหรับเก็บค่าสี RGB ใน Roblox ใช้สำหรับตั้งค่าสีใน CreateColorPicker หรือเปลี่ยนสีแสง/ESP ในเกม', example: 'Color = Color3.fromRGB(139, 92, 246)' },
+            { term: 'pcall', category: 'Lua Core', desc: 'Protected Call คือฟังก์ชันสำหรับครอบโค้ดที่อาจเกิด Error หากโค้ดข้างในพัง สคริปต์หลักจะไม่หยุดทำงานและคืนค่าข้อความ Error ออกมาให้ตรวจสอบ', example: 'local ok, err = pcall(function() ... end)' },
+            { term: 'Rayfield.Flags', category: 'Rayfield API', desc: 'ตารางส่วนกลางของ Rayfield ที่เก็บสถานะปัจจุบันของทุก Element ที่มี Flag สามารถเรียกดูค่าได้จากทุกส่วนของโค้ด', example: 'local val = Rayfield.Flags["MyFlag"].CurrentValue' },
+            { term: 'Instance', category: 'Roblox Engine', desc: 'คลาสพื้นฐานของวัตถุทุกชนิดในเกม Roblox เช่น Part, Humanoid, ScreenGui, Player ที่เราเข้าไปแก้ไขคุณสมบัติผ่านสคริปต์', example: 'local part = Instance.new("Part")' }
+        ];
+
+        const FAQ_DATA = [
+            {
+                q: 'รันสคริปต์แล้วไม่มีหน้าต่าง Rayfield UI ขึ้นมาเลย เกิดจากอะไร?',
+                a: 'สาเหตุหลักมี 3 ข้อ: 1) ลิงก์ HttpGet ถูกบล็อกหรือพิมพ์ผิด (ต้องใช้ https://sirius.menu/rayfield) 2) คุณลืมใส่วงเล็บ () ต่อท้าย loadstring(...)() 3) มี Error ในโค้ดของคุณก่อนถึงบรรทัด CreateWindow ให้กด F9 ในเกมเพื่อดูข้อความแจ้งเตือนสีแดง'
+            },
+            {
+                q: 'ทำไมพอกดเปิด Toggle ที่มีลูป while true do แล้วหน้าต่าง UI ค้าง กดปิดไม่ได้?',
+                a: 'เพราะลูป while ไปบล็อกการทำงานของ Main Thread ที่ใช้เรนเดอร์ UI วิธีแก้คือต้องครอบลูปด้วย task.spawn(function() ... end) เสมอ และอย่าลืมใส่ task.wait() ภายในลูปด้วย'
+            },
+            {
+                q: 'ตั้งค่า ConfigurationSaving = true แล้ว แต่ทำไมค่าไม่ยอมเซฟ?',
+                a: 'ตรวจสอบ 3 จุดนี้: 1) คุณใส่ Flag ให้กับ Element ตัวนั้นหรือยัง? (ตัวที่ไม่มี Flag จะไม่ถูกเซฟ) 2) ชื่อ Flag ซ้ำกับตัวอื่นหรือไม่? 3) คุณได้ใส่คำสั่ง Rayfield:LoadConfiguration() ไว้ที่บรรทัดสุดท้ายสุดของสคริปต์แล้วหรือยัง?'
+            },
+            {
+                q: 'Dropdown ใน Rayfield เวอร์ชันใหม่ ทำไมตอนปริ้นค่าออกมาถึงขึ้นว่า table: 0x...?',
+                a: 'ใน Rayfield เวอร์ชันปัจจุบัน พารามิเตอร์ที่ส่งกลับมาใน Callback ของ Dropdown จะเป็นรูปแบบ Table เสมอ (เพื่อรองรับ MultipleOptions) หากคุณสร้าง Dropdown แบบเลือกได้อันเดียว ให้ดึงค่าด้วย Options[1] แทนการใช้ Options ตรงๆ'
+            },
+            {
+                q: 'ฉันเผลอกดซ่อนหน้าต่าง Rayfield UI ต้องกดปุ่มไหนเพื่อให้กลับมา?',
+                a: 'โดยค่าเริ่มต้นของ Rayfield สามารถกดปุ่มตัว K บนคีย์บอร์ดเพื่อสลับการซ่อนและแสดงหน้าต่าง UI ได้ตลอดเวลา'
+            },
+            {
+                q: 'จะใส่ไอคอนสวยๆ ใน CreateTab หรือ Notify ได้อย่างไร?',
+                a: 'Rayfield รองรับไอคอน 2 รูปแบบ: 1) ใส่เป็นตัวเลข Roblox Decal/Image Asset ID เช่น 4483362458 2) ใส่เป็นชื่อไอคอนจาก Lucide Icons แบบ String เช่น "home", "swords", "settings", "shield" ซึ่งสะดวกและคมชัดมาก'
+            }
+        ];
+
+        // =========================================================================
+        // 3. APPLICATION STATE & STORAGE MANAGEMENT
+        // =========================================================================
+        const STORAGE_KEYS = {
+            COMPLETED: 'rf_academy_completed_v1',
+            BOOKMARKS: 'rf_academy_bookmarks_v1',
+            THEME: 'rf_academy_theme_v1',
+            CUSTOM_CODE: 'rf_academy_custom_code_v1',
+            PLAYGROUND_CODE: 'rf_academy_playground_v1'
+        };
+
+        let appState = {
+            currentView: 'home', // 'home' | 'lesson' | 'playground' | 'glossary' | 'faq'
+            currentLessonId: 1,
+            completedLessons: JSON.parse(localStorage.getItem(STORAGE_KEYS.COMPLETED) || '[]'),
+            bookmarkedLessons: JSON.parse(localStorage.getItem(STORAGE_KEYS.BOOKMARKS) || '[]'),
+            customLessonCodes: JSON.parse(localStorage.getItem(STORAGE_KEYS.CUSTOM_CODE) || '{}'),
+            playgroundCode: localStorage.getItem(STORAGE_KEYS.PLAYGROUND_CODE) || `-- ทดลองเขียนโค้ด Rayfield UI ของคุณที่นี่!
+-- ระบบจะจำลองโครงสร้าง GUI ทางด้านขวาแบบเรียลไทม์
+
+local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+
+local Window = Rayfield:CreateWindow({
+   Name = "My Custom Hub | V1.0",
+   LoadingTitle = "กำลังโหลดสคริปต์...",
+   LoadingSubtitle = "โดย Rayfield Playground",
+   Theme = "Default"
+})
+
+local MainTab = Window:CreateTab("หน้าหลัก", "home")
+local FarmSection = MainTab:CreateSection("ระบบฟาร์มอัตโนมัติ")
+
+MainTab:CreateButton({
+   Name = "วาปไปจุดฟาร์ม",
+   Callback = function()
+      Rayfield:Notify({
+         Title = "วาปสำเร็จ!",
+         Content = "เคลื่อนย้ายตัวละครไปยังจุดฟาร์มแล้ว",
+         Duration = 3
+      })
+   end
+})
+
+MainTab:CreateToggle({
+   Name = "เปิดใช้งาน Auto Farm",
+   CurrentValue = true,
+   Flag = "AutoFarmFlag",
+   Callback = function(Value)
+      print("Auto Farm:", Value)
+   end
+})
+
+MainTab:CreateSlider({
+   Name = "ความเร็วในการวิ่ง",
+   Range = {16, 200},
+   Increment = 1,
+   Suffix = " Speed",
+   CurrentValue = 50,
+   Flag = "SpeedFlag",
+   Callback = function(Value)
+      print("Speed:", Value)
+   end
+})
+
+local SettingsTab = Window:CreateTab("ตั้งค่า", "settings")
+SettingsTab:CreateDropdown({
+   Name = "เลือกอาวุธหลัก",
+   Options = {"ดาบคาตานะ", "หมัดมังกร", "ผลปีศาจ"},
+   CurrentOption = {"ดาบคาตานะ"},
+   Callback = function(Options)
+      print("เลือก:", Options[1])
+   end
+})
+
+SettingsTab:CreateInput({
+   Name = "ชื่อผู้เล่นเป้าหมาย",
+   PlaceholderText = "พิมพ์ชื่อผู้เล่น...",
+   Callback = function(Text)
+      print("Target:", Text)
+   end
+})`
+        };
+
+        // =========================================================================
+        // 4. HELPER UTILITIES (SYNTAX HIGHLIGHTING, TOAST, CLIPBOARD)
+        // =========================================================================
+        function escapeHtml(str) {
+            return str
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;");
+        }
+
+        function highlightLua(code) {
+            let escaped = escapeHtml(code);
+            
+            // Tokenize comments and strings first to avoid highlighting keywords inside them
+            const tokens = [];
+            escaped = escaped.replace(/(--\[\[[\s\S]*?\]\]|--[^\n]*)|(["'])(?:(?=(\\?))\3.)*?\2/g, (match) => {
+                const id = `___TOKEN_${tokens.length}___`;
+                if (match.startsWith('--')) {
+                    tokens.push(`<span class="lua-comment">${match}</span>`);
+                } else {
+                    tokens.push(`<span class="lua-string">${match}</span>`);
+                }
+                return id;
+            });
+
+            // Highlight Rayfield API methods & objects
+            escaped = escaped.replace(/\b(Rayfield|Window|CreateWindow|CreateTab|CreateSection|CreateButton|CreateToggle|CreateSlider|CreateDropdown|CreateInput|CreateParagraph|CreateColorPicker|CreateKeybind|Notify|LoadConfiguration|Destroy|ModifyTheme|Flags|Set)\b/g, '<span class="lua-rayfield">$1</span>');
+
+            // Highlight Common Rayfield Properties
+            escaped = escaped.replace(/\b(Name|Icon|LoadingTitle|LoadingSubtitle|Theme|KeySystem|KeySettings|Title|Subtitle|Note|FileName|SaveKey|GrabKeyFromSite|Key|ConfigurationSaving|Enabled|FolderName|CurrentValue|Flag|Callback|Range|Increment|Suffix|Options|CurrentOption|MultipleOptions|PlaceholderText|RemoveTextAfterFocusLost|Content|Duration|Image|Color|CurrentKeybind|HoldToInteract)\b(?=\s*=)/g, '<span class="lua-property">$1</span>');
+
+            // Highlight Lua Keywords
+            escaped = escaped.replace(/\b(local|function|end|if|then|else|elseif|while|do|for|in|return|true|false|nil|and|or|not|repeat|until|break)\b/g, '<span class="lua-keyword">$1</span>');
+
+            // Highlight Numbers
+            escaped = escaped.replace(/\b(\d+(\.\d+)?)\b/g, '<span class="lua-number">$1</span>');
+
+            // Restore tokens
+            tokens.forEach((tokenHtml, index) => {
+                escaped = escaped.replace(`___TOKEN_${index}___`, tokenHtml);
+            });
+
+            // Trailing newline fix for pre/textarea sync
+            if (code.endsWith('\n')) {
+                escaped += ' ';
+            }
+            return escaped;
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const iconName = type === 'success' ? 'check-circle-2' : type === 'info' ? 'info' : 'sparkles';
+            const borderClass = type === 'success' ? 'border-emerald-500/40' : 'border-purple-500/40';
+            const iconColor = type === 'success' ? 'text-emerald-400' : 'text-cyan-400';
+
+            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-2xl bg-zinc-900/95 text-zinc-100 border ${borderClass} shadow-2xl backdrop-blur-md text-sm transform transition-all duration-300 translate-y-4 opacity-0`;
+            toast.innerHTML = `
+                <i data-lucide="${iconName}" class="w-4 h-4 ${iconColor} shrink-0"></i>
+                <span>${message}</span>
+            `;
+            container.appendChild(toast);
+            lucide.createIcons();
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-4', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('translate-y-4', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        function copyTextToClipboard(text, successMsg = 'คัดลอกโค้ดลงคลิปบอร์ดแล้ว!') {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast(successMsg, 'success');
+            } catch (err) {
+                showToast('ไม่สามารถคัดลอกได้ กรุณาคัดลอกด้วยตนเอง', 'info');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        // =========================================================================
+        // 5. THEME, SIDEBAR, PROGRESS & BOOKMARK CONTROLLERS
+        // =========================================================================
+        function initTheme() {
+            const savedTheme = localStorage.getItem(STORAGE_KEYS.THEME);
+            if (savedTheme === 'light') {
+                document.documentElement.classList.remove('dark');
+            } else {
+                document.documentElement.classList.add('dark');
+            }
+        }
+
+        function toggleTheme() {
+            const html = document.documentElement;
+            if (html.classList.contains('dark')) {
+                html.classList.remove('dark');
+                localStorage.setItem(STORAGE_KEYS.THEME, 'light');
+                showToast('เปลี่ยนเป็นโหมดสว่าง (Light Mode)', 'info');
+            } else {
+                html.classList.add('dark');
+                localStorage.setItem(STORAGE_KEYS.THEME, 'dark');
+                showToast('เปลี่ยนเป็นโหมดมืด (Dark Mode)', 'info');
+            }
+        }
+
+        function toggleMobileSidebar() {
+            const sidebar = document.getElementById('app-sidebar');
+            const backdrop = document.getElementById('sidebar-backdrop');
+            const isClosed = sidebar.classList.contains('-translate-x-full');
+            if (isClosed) {
+                sidebar.classList.remove('-translate-x-full');
+                backdrop.classList.remove('hidden');
+            } else {
+                sidebar.classList.add('-translate-x-full');
+                backdrop.classList.add('hidden');
+            }
+        }
+
+        function updateProgressUI() {
+            const total = LESSONS_DATA.length;
+            const completed = appState.completedLessons.length;
+            const percent = Math.round((completed / total) * 100);
+            document.getElementById('progress-text').textContent = `${percent}% (${completed}/${total})`;
+            document.getElementById('progress-bar-fill').style.width = `${percent}%`;
+        }
+
+        function toggleLessonComplete(lessonId) {
+            const idx = appState.completedLessons.indexOf(lessonId);
+            if (idx === -1) {
+                appState.completedLessons.push(lessonId);
+                showToast('บันทึกว่าเรียนจบบทเรียนนี้แล้ว!', 'success');
+            } else {
+                appState.completedLessons.splice(idx, 1);
+                showToast('ยกเลิกสถานะเรียนจบแล้ว', 'info');
+            }
+            localStorage.setItem(STORAGE_KEYS.COMPLETED, JSON.stringify(appState.completedLessons));
+            renderSidebar();
+            updateProgressUI();
+            if (appState.currentView === 'lesson' && appState.currentLessonId === lessonId) {
+                renderLessonView(lessonId);
+            }
+        }
+
+        function toggleBookmark(lessonId) {
+            const idx = appState.bookmarkedLessons.indexOf(lessonId);
+            if (idx === -1) {
+                appState.bookmarkedLessons.push(lessonId);
+                showToast('เพิ่มบทเรียนลงในบุ๊กมาร์กแล้ว', 'success');
+            } else {
+                appState.bookmarkedLessons.splice(idx, 1);
+                showToast('นำออกจากบุ๊กมาร์กแล้ว', 'info');
+            }
+            localStorage.setItem(STORAGE_KEYS.BOOKMARKS, JSON.stringify(appState.bookmarkedLessons));
+            updateBookmarkBadge();
+            if (appState.currentView === 'lesson' && appState.currentLessonId === lessonId) {
+                renderLessonView(lessonId);
+            }
+        }
+
+        function updateBookmarkBadge() {
+            const badge = document.getElementById('bookmark-badge');
+            const count = appState.bookmarkedLessons.length;
+            if (count > 0) {
+                badge.textContent = count;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+        }
+
+        function toggleBookmarkModal() {
+            const modal = document.getElementById('bookmark-modal');
+            const list = document.getElementById('bookmark-list');
+            if (modal.classList.contains('hidden')) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                if (appState.bookmarkedLessons.length === 0) {
+                    list.innerHTML = `<div class="text-center py-8 text-slate-400 dark:text-zinc-500 text-sm">ยังไม่มีบทเรียนที่บันทึกไว้<br>กดไอคอนบุ๊กมาร์กในหน้าบทเรียนเพื่อบันทึก</div>`;
+                } else {
+                    list.innerHTML = appState.bookmarkedLessons.map(id => {
+                        const lesson = LESSONS_DATA.find(l => l.id === id);
+                        if (!lesson) return '';
+                        return `
+                            <div class="flex items-center justify-between p-3 rounded-xl bg-slate-100 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800">
+                                <div onclick="navigateTo('lesson', ${lesson.id}); toggleBookmarkModal()" class="cursor-pointer flex-1">
+                                    <span class="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-purple-500/20 text-purple-400">${lesson.level}</span>
+                                    <div class="font-medium text-sm mt-1">${lesson.id}. ${lesson.title}</div>
+                                </div>
+                                <button onclick="toggleBookmark(${lesson.id}); toggleBookmarkModal(); toggleBookmarkModal();" class="p-1.5 text-rose-400 hover:bg-rose-500/10 rounded-lg" title="ลบออก">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        `;
+                    }).join('');
+                    lucide.createIcons();
+                }
+            } else {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+
+        function renderSidebar() {
+            const container = document.getElementById('sidebar-lessons-container');
+            const levels = [
+                { name: 'Beginner', label: 'ระดับเริ่มต้น (Beginner)', color: 'text-emerald-400', dot: 'bg-emerald-400' },
+                { name: 'Intermediate', label: 'ระดับกลาง (Intermediate)', color: 'text-cyan-400', dot: 'bg-cyan-400' },
+                { name: 'Advanced', label: 'ระดับสูง (Advanced)', color: 'text-purple-400', dot: 'bg-purple-400' }
+            ];
+
+            container.innerHTML = levels.map(lvl => {
+                const items = LESSONS_DATA.filter(l => l.level === lvl.name);
+                return `
+                    <div>
+                        <div class="flex items-center justify-between px-2 mb-2">
+                            <span class="text-xs font-bold uppercase tracking-wider ${lvl.color} flex items-center gap-1.5">
+                                <span class="w-1.5 h-1.5 rounded-full ${lvl.dot}"></span>
+                                ${lvl.label}
+                            </span>
+                            <span class="text-[11px] font-mono text-slate-400 dark:text-zinc-500">${items.length} บท</span>
+                        </div>
+                        <div class="space-y-1">
+                            ${items.map(lesson => {
+                                const isActive = appState.currentView === 'lesson' && appState.currentLessonId === lesson.id;
+                                const isDone = appState.completedLessons.includes(lesson.id);
+                                return `
+                                    <button 
+                                        onclick="navigateTo('lesson', ${lesson.id}); if(window.innerWidth < 1024) toggleMobileSidebar();"
+                                        class="w-full text-left px-3 py-2 rounded-xl text-xs sm:text-[13px] flex items-center justify-between gap-2 transition ${
+                                            isActive 
+                                            ? 'bg-gradient-to-r from-purple-600/20 to-cyan-500/20 text-purple-700 dark:text-white border border-purple-500/40 font-semibold shadow-sm' 
+                                            : 'text-slate-600 dark:text-zinc-400 hover:bg-slate-100 dark:hover:bg-zinc-800/60 hover:text-slate-900 dark:hover:text-zinc-200'
+                                        }"
+                                    >
+                                        <span class="truncate"><span class="font-mono opacity-60 mr-1">${lesson.id}.</span>${lesson.title}</span>
+                                        ${isDone 
+                                            ? `<i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-400 shrink-0"></i>` 
+                                            : `<span class="w-3.5 h-3.5 rounded-full border border-slate-300 dark:border-zinc-700 shrink-0"></span>`
+                                        }
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        // =========================================================================
+        // 6. REAL-TIME SEARCH ENGINE
+        // =========================================================================
+        function handleSearch(query, isMobile = false) {
+            const q = query.trim().toLowerCase();
+            const dropdown = document.getElementById(isMobile ? 'mobile-search-dropdown' : 'search-results-dropdown');
+            const clearBtn = document.getElementById('clear-search-btn');
+            
+            if (!isMobile && clearBtn) {
+                clearBtn.classList.toggle('hidden', q.length === 0);
+            }
+
+            if (q.length === 0) {
+                dropdown.classList.add('hidden');
+                return;
+            }
+
+            const matchedLessons = LESSONS_DATA.filter(l => 
+                l.title.toLowerCase().includes(q) ||
+                l.funcName.toLowerCase().includes(q) ||
+                l.summary.toLowerCase().includes(q) ||
+                l.code.toLowerCase().includes(q)
+            );
+
+            const matchedGlossary = GLOSSARY_DATA.filter(g => 
+                g.term.toLowerCase().includes(q) || g.desc.toLowerCase().includes(q)
+            );
+
+            let html = '';
+            if (matchedLessons.length === 0 && matchedGlossary.length === 0) {
+                html = `<div class="p-4 text-center text-xs text-slate-400 dark:text-zinc-500">ไม่พบผลลัพธ์สำหรับ "${escapeHtml(query)}"</div>`;
+            } else {
+                if (matchedLessons.length > 0) {
+                    html += `<div class="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-purple-400">บทเรียนและฟังก์ชัน (${matchedLessons.length})</div>`;
+                    html += matchedLessons.slice(0, 6).map(l => `
+                        <button onclick="navigateTo('lesson', ${l.id}); clearSearch();" class="w-full text-left p-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-zinc-800/80 transition flex items-start justify-between gap-2">
+                            <div>
+                                <div class="text-xs font-semibold text-slate-900 dark:text-zinc-100">${l.id}. ${l.title}</div>
+                                <div class="text-[11px] text-slate-500 dark:text-zinc-400 line-clamp-1">${l.summary}</div>
+                            </div>
+                            <span class="font-mono text-[10px] px-2 py-0.5 rounded bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 shrink-0">${l.funcName}</span>
+                        </button>
+                    `).join('');
+                }
+                if (matchedGlossary.length > 0) {
+                    html += `<div class="px-2 py-1 mt-1 text-[10px] font-bold uppercase tracking-wider text-cyan-400 border-t border-slate-200 dark:border-zinc-800">คำศัพท์ (${matchedGlossary.length})</div>`;
+                    html += matchedGlossary.slice(0, 3).map(g => `
+                        <button onclick="navigateTo('glossary'); clearSearch();" class="w-full text-left p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-zinc-800/80 transition">
+                            <div class="text-xs font-mono font-bold text-purple-400">${g.term}</div>
+                            <div class="text-[11px] text-slate-500 dark:text-zinc-400 line-clamp-1">${g.desc}</div>
+                        </button>
+                    `).join('');
+                }
+            }
+
+            dropdown.innerHTML = html;
+            dropdown.classList.remove('hidden');
+        }
+
+        function clearSearch() {
+            const desktopInput = document.getElementById('global-search-input');
+            const mobileInput = document.getElementById('mobile-search-input');
+            if (desktopInput) desktopInput.value = '';
+            if (mobileInput) mobileInput.value = '';
+            document.getElementById('search-results-dropdown')?.classList.add('hidden');
+            document.getElementById('mobile-search-dropdown')?.classList.add('hidden');
+            document.getElementById('clear-search-btn')?.classList.add('hidden');
+        }
+
+        // Close search dropdown when clicking outside
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('#global-search-input') && !e.target.closest('#search-results-dropdown')) {
+                document.getElementById('search-results-dropdown')?.classList.add('hidden');
+            }
+        });
+
+        // =========================================================================
+        // 7. VIEW ROUTER & RENDERERS
+        // =========================================================================
+        function navigateTo(view, param = null) {
+            appState.currentView = view;
+            if (view === 'lesson' && param) {
+                appState.currentLessonId = param;
+            }
+
+            // Update active nav pills
+            document.querySelectorAll('.nav-pill').forEach(btn => {
+                const isTarget = btn.getAttribute('data-nav') === view;
+                btn.className = `nav-pill px-3 py-1.5 rounded-xl text-sm font-medium transition flex items-center gap-1.5 ${
+                    isTarget 
+                    ? 'bg-purple-600/15 text-purple-600 dark:text-purple-300 border border-purple-500/30' 
+                    : 'text-slate-600 dark:text-zinc-400 hover:bg-slate-100 dark:hover:bg-zinc-800/70'
+                }`;
+            });
+
+            renderSidebar();
+            scrollToTop();
+
+            if (view === 'home') renderHomeView();
+            else if (view === 'lesson') renderLessonView(appState.currentLessonId);
+            else if (view === 'playground') renderPlaygroundView();
+            else if (view === 'glossary') renderGlossaryView();
+            else if (view === 'faq') renderFaqView();
+        }
+
+        // -------------------------------------------------------------------------
+        // VIEW 1: HOME PAGE
+        // -------------------------------------------------------------------------
+        function renderHomeView() {
+            const main = document.getElementById('main-content');
+            main.innerHTML = `
+                <div class="max-w-5xl mx-auto space-y-12">
+                    <!-- Hero Section -->
+                    <section class="relative overflow-hidden rounded-3xl bg-white dark:bg-[#121216] border border-slate-200 dark:border-zinc-800/90 p-6 sm:p-10 lg:p-14 animate-pulse-glow">
+                        <!-- Decorative Neon Orbs -->
+                        <div class="absolute -top-24 -right-24 w-72 h-72 bg-purple-600/20 rounded-full blur-3xl pointer-events-none"></div>
+                        <div class="absolute -bottom-24 -left-24 w-72 h-72 bg-cyan-500/20 rounded-full blur-3xl pointer-events-none"></div>
+
+                        <div class="relative z-10 max-w-3xl space-y-6">
+                            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-purple-500/10 border border-purple-500/30 text-purple-600 dark:text-purple-300 text-xs font-semibold">
+                                <span class="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>
+                                คู่มือภาษาไทยฉบับสมบูรณ์ • อ้างอิง Sirius Rayfield API ล่าสุด
+                            </div>
+
+                            <h1 class="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-tight">
+                                Learn <span class="neon-text">Rayfield UI</span><br>
+                                <span class="text-xl sm:text-3xl lg:text-4xl font-bold text-slate-700 dark:text-zinc-200">สร้าง Roblox GUI ระดับมืออาชีพ</span>
+                            </h1>
+
+                            <p class="text-sm sm:text-base text-slate-600 dark:text-zinc-400 leading-relaxed">
+                                ยินดีต้อนรับสู่ <strong class="text-slate-900 dark:text-white">Rayfield UI Academy</strong> แหล่งเรียนรู้การสร้างหน้าต่าง GUI ในเกม Roblox ด้วยภาษา Lua ตั้งแต่พื้นฐานการเรียกใช้ Library การสร้างปุ่ม สวิตช์ สไลเดอร์ ไปจนถึงระบบ Key System และ Configuration Saving พร้อมระบบจำลองหน้าต่าง UI ให้ทดลองกดได้จริง!
+                            </p>
+
+                            <div class="flex flex-wrap items-center gap-3 pt-2">
+                                <button onclick="navigateTo('lesson', 1)" class="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-purple-600 to-cyan-500 hover:from-purple-500 hover:to-cyan-400 text-white font-semibold text-sm sm:text-base shadow-lg shadow-purple-500/25 flex items-center gap-2 transition transform hover:-translate-y-0.5">
+                                    <i data-lucide="play" class="w-4 h-4 fill-current"></i> เริ่มเรียนบทที่ 1
+                                </button>
+                                <button onclick="navigateTo('playground')" class="px-6 py-3.5 rounded-2xl bg-slate-100 dark:bg-zinc-900 hover:bg-slate-200 dark:hover:bg-zinc-800 border border-slate-300 dark:border-zinc-700 font-semibold text-sm sm:text-base flex items-center gap-2 transition">
+                                    <i data-lucide="code-2" class="w-4 h-4 text-cyan-400"></i> ดูตัวอย่างโค้ด & Playground
+                                </button>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Difficulty Levels Cards -->
+                    <section class="space-y-5">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h2 class="text-xl sm:text-2xl font-bold">เส้นทางการเรียนรู้ 3 ระดับ</h2>
+                                <p class="text-xs sm:text-sm text-slate-500 dark:text-zinc-400">ออกแบบมาให้เรียนตามลำดับขั้น เข้าใจง่ายแม้ไม่เคยเขียน UI มาก่อน</p>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                            <!-- Beginner Card -->
+                            <div onclick="navigateTo('lesson', 1)" class="cursor-pointer group rounded-2xl bg-white dark:bg-[#121216] border border-slate-200 dark:border-zinc-800 hover:border-emerald-500/50 p-6 transition-all neon-border-glow flex flex-col justify-between">
+                                <div class="space-y-4">
+                                    <div class="flex items-center justify-between">
+                                        <span class="px-3 py-1 rounded-xl bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 text-xs font-bold">BEGINNER</span>
+                                        <span class="text-xs font-mono text-slate-400">10 บทเรียน</span>
+                                    </div>
+                                    <h3 class="text-lg font-bold group-hover:text-emerald-400 transition">ปูพื้นฐาน Rayfield UI</h3>
+                                    <p class="text-xs sm:text-sm text-slate-600 dark:text-zinc-400 leading-relaxed">
+                                        เรียนรู้โครงสร้างพื้นฐาน การโหลด Library ด้วย loadstring การสร้าง Window, Tab, Section และ Elements พื้นฐานครบทุกตัว
+                                    </p>
+                                </div>
+                                <div class="pt-5 mt-5 border-t border-slate-100 dark:border-zinc-800/80 flex items-center justify-between text-xs font-semibold text-emerald-500">
+                                    <span>เริ่มเรียนระดับเริ่มต้น</span>
+                                    <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition-transform"></i>
+                                </div>
+                            </div>
+
+                            <!-- Intermediate Card -->
+                            <div onclick="navigateTo('lesson', 11)" class="cursor-pointer group rounded-2xl bg-white dark:bg-[#121216] border border-slate-200 dark:border-zinc-800 hover:border-cyan-500/50 p-6 transition-all neon-border-glow flex flex-col justify-between">
+                                <div class="space-y-4">
+                                    <div class="flex items-center justify-between">
+                                        <span class="px-3 py-1 rounded-xl bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 text-xs font-bold">INTERMEDIATE</span>
+                                        <span class="text-xs font-mono text-slate-400">8 บทเรียน</span>
+                                    </div>
+                                    <h3 class="text-lg font-bold group-hover:text-cyan-400 transition">ฟีเจอร์ขั้นกลาง & ความปลอดภัย</h3>
+                                    <p class="text-xs sm:text-sm text-slate-600 dark:text-zinc-400 leading-relaxed">
+                                        สร้างระบบ Key System, เปลี่ยนธีมสี, ส่งการแจ้งเตือน Notify, Color Picker, Keybind และการจัดการ Callback ไม่ให้ UI ค้าง
+                                    </p>
+                                </div>
+                                <div class="pt-5 mt-5 border-t border-slate-100 dark:border-zinc-800/80 flex items-center justify-between text-xs font-semibold text-cyan-400">
+                                    <span>เริ่มเรียนระดับกลาง</span>
+                                    <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition-transform"></i>
+                                </div>
+                            </div>
+
+                            <!-- Advanced Card -->
+                            <div onclick="navigateTo('lesson', 19)" class="cursor-pointer group rounded-2xl bg-white dark:bg-[#121216] border border-slate-200 dark:border-zinc-800 hover:border-purple-500/50 p-6 transition-all neon-border-glow flex flex-col justify-between">
+                                <div class="space-y-4">
+                                    <div class="flex items-center justify-between">
+                                        <span class="px-3 py-1 rounded-xl bg-purple-500/10 text-purple-400 border border-purple-500/20 text-xs font-bold">ADVANCED</span>
+                                        <span class="text-xs font-mono text-slate-400">5 บทเรียน</span>
+                                    </div>
+                                    <h3 class="text-lg font-bold group-hover:text-purple-400 transition">สถาปัตยกรรมระดับมืออาชีพ</h3>
+                                    <p class="text-xs sm:text-sm text-slate-600 dark:text-zinc-400 leading-relaxed">
+                                        ออกแบบ GUI หลายหน้า ระบบบันทึกค่า Config อัตโนมัติ การใช้ Flags สร้างสคริปต์ฉบับสมบูรณ์ และการ Debug ด้วย pcall
+                                    </p>
+                                </div>
+                                <div class="pt-5 mt-5 border-t border-slate-100 dark:border-zinc-800/80 flex items-center justify-between text-xs font-semibold text-purple-400">
+                                    <span>เริ่มเรียนระดับสูง</span>
+                                    <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition-transform"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Feature Highlights -->
+                    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div class="p-5 rounded-2xl bg-white dark:bg-[#121216] border border-slate-200 dark:border-zinc-800/80">
+                            <div class="w-10 h-10 rounded-xl bg-purple-500/10 text-purple-400 flex items-center justify-center mb-3">
+                                <i data-lucide="edit-3" class="w-5 h-5"></i>
+                            </div>
+                            <h4 class="font-bold text-sm mb-1">แก้ไขโค้ดได้ทุกบทเรียน</h4>
+                            <p class="text-xs text-slate-500 dark:text-zinc-400">ทดลองพิมพ์ปรับแก้พารามิเตอร์ในโค้ดตัวอย่างได้ทันที พร้อมปุ่ม Reset คืนค่าเดิม</p>
+                        </div>
+                        <div class="p-5 rounded-2xl bg-white dark:bg-[#121216] border border-slate-200 dark:border-zinc-800/80">
+                            <div class="w-10 h-10 rounded-xl bg-cyan-500/10 text-cyan-400 flex items-center justify-center mb-3">
+                                <i data-lucide="monitor-play" class="w-5 h-5"></i>
+                            </div>
+                            <h4 class="font-bold text-sm mb-1">จำลองหน้าตา UI จริง</h4>
+                            <p class="text-xs text-slate-500 dark:text-zinc-400">เห็นผลลัพธ์หน้าต่าง Rayfield UI จำลองให้กดทดสอบปุ่ม สวิตช์ และสไลเดอร์ได้จริง</p>
+                        </div>
+                        <div class="p-5 rounded-2xl bg-white dark:bg-[#121216] border border-slate-200 dark:border-zinc-800/80">
+                            <div class="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center mb-3">
+                                <i data-lucide="shield-check" class="w-5 h-5"></i>
+                            </div>
+                            <h4 class="font-bold text-sm mb-1">API ถูกต้องตามเอกสาร</h4>
+                            <p class="text-xs text-slate-500 dark:text-zinc-400">ใช้ฟังก์ชันจริงจาก Sirius Rayfield 100% คัดลอกไปรันใน Roblox ได้ทันที</p>
+                        </div>
+                        <div class="p-5 rounded-2xl bg-white dark:bg-[#121216] border border-slate-200 dark:border-zinc-800/80">
+                            <div class="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-400 flex items-center justify-center mb-3">
+                                <i data-lucide="bookmark-check" class="w-5 h-5"></i>
+                            </div>
+                            <h4 class="font-bold text-sm mb-1">บันทึกความคืบหน้า</h4>
+                            <p class="text-xs text-slate-500 dark:text-zinc-400">เช็กชื่อบทที่เรียนจบและกดบุ๊กมาร์กบทสำคัญเก็บไว้ทบทวนได้ตลอดเวลา</p>
+                        </div>
+                    </section>
+                </div>
+            `;
+            lucide.createIcons();
+        }
+
+        // -------------------------------------------------------------------------
+        // VIEW 2: LESSON DETAIL PAGE (STEP-BY-STEP + EDITOR + LIVE MOCK PREVIEW)
+        // -------------------------------------------------------------------------
+        function renderLessonView(lessonId) {
+            const lesson = LESSONS_DATA.find(l => l.id === lessonId) || LESSONS_DATA[0];
+            const isCompleted = appState.completedLessons.includes(lesson.id);
+            const isBookmarked = appState.bookmarkedLessons.includes(lesson.id);
+            const activeCode = appState.customLessonCodes[lesson.id] !== undefined ? appState.customLessonCodes[lesson.id] : lesson.code;
+
+            const badgeColor = lesson.level === 'Beginner' 
+                ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30' 
+                : lesson.level === 'Intermediate' 
+                ? 'bg-cyan-500/10 text-cyan-400 border-cyan-500/30' 
+                : 'bg-purple-500/10 text-purple-400 border-purple-500/30';
+
+            const prevLesson = LESSONS_DATA.find(l => l.id === lesson.id - 1);
+            const nextLesson = LESSONS_DATA.find(l => l.id === lesson.id + 1);
+
+            const main = document.getElementById('main-content');
+            main.innerHTML = `
+                <div class="max-w-5xl mx-auto space-y-8">
+                    <!-- Lesson Header -->
+                    <div class="rounded-3xl bg-white dark:bg-[#121216] border border-slate-200 dark:border-zinc-800 p-6 sm:p-8 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <div class="flex items-center gap-2.5">
+                                <span class="px-3 py-1 rounded-xl border text-xs font-bold uppercase ${badgeColor}">${lesson.level}</span>
+                                <span class="text-xs font-mono px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-zinc-900 text-slate-600 dark:text-zinc-400 border border-slate-200 dark:border-zinc-800">บทที่ ${lesson.id} / ${LESSONS_DATA.length}</span>
+                                <span class="text-xs font-mono text-cyan-500 hidden sm:inline">${lesson.funcName}</span>
+                            </div>
+
+                            <div class="flex items-center gap-2">
+                                <button onclick="toggleBookmark(${lesson.id})" class="px-3 py-2 rounded-xl border text-xs font-medium flex items-center gap-1.5 transition ${
+                                    isBookmarked 
+                                    ? 'bg-purple-500/15 border-purple-500/40 text-purple-400' 
+                                    : 'bg-slate-100 dark:bg-zinc-900 border-slate-200 dark:border-zinc-800 text-slate-600 dark:text-zinc-400 hover:border-purple-500/40'
+                                }">
+                                    <i data-lucide="bookmark" class="w-4 h-4 ${isBookmarked ? 'fill-current' : ''}"></i>
+                                    <span>${isBookmarked ? 'บันทึกแล้ว' : 'บุ๊กมาร์ก'}</span>
+                                </button>
+
+                                <button onclick="toggleLessonComplete(${lesson.id})" class="px-3.5 py-2 rounded-xl border text-xs font-semibold flex items-center gap-1.5 transition ${
+                                    isCompleted 
+                                    ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-400' 
+                                    : 'bg-slate-100 dark:bg-zinc-900 border-slate-200 dark:border-zinc-800 text-slate-700 dark:text-zinc-300 hover:border-emerald-500/40'
+                                }">
+                                    <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                                    <span>${isCompleted ? 'เรียนจบแล้ว' : 'ทำเครื่องหมายว่าเรียนจบ'}</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">${lesson.title}</h1>
+                        <p class="text-sm sm:text-base text-slate-600 dark:text-zinc-400 leading-relaxed">${lesson.summary}</p>
+                    </div>
+
+                    <!-- Step-by-Step Guide -->
+                    <div class="space-y-4">
+                        <h2 class="text-lg font-bold flex items-center gap-2">
+                            <i data-lucide="list-ordered" class="w-5 h-5 text-purple-400"></i> คำอธิบายขั้นตอนแบบ Step-by-Step
+                        </h2>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            ${lesson.steps.map((step, idx) => `
+                                <div class="p-5 rounded-2xl bg-white dark:bg-[#121216] border border-slate-200 dark:border-zinc-800/90 space-y-2.5">
+                                    <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-purple-600 to-cyan-500 text-white font-mono font-bold text-xs flex items-center justify-center">
+                                        ${idx + 1}
+                                    </div>
+                                    <h3 class="font-bold text-sm text-slate-900 dark:text-zinc-100">${step.title}</h3>
+                                    <p class="text-xs text-slate-600 dark:text-zinc-400 leading-relaxed">${step.desc}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <!-- Parameters & API Reference Table -->
+                    <div class="rounded-2xl bg-white dark:bg-[#121216] border border-slate-200 dark:border-zinc-800 overflow-hidden">
+                        <div class="px-5 py-3.5 border-b border-slate-200 dark:border-zinc-800 flex items-center gap-2 bg-slate-50 dark:bg-zinc-900/50">
+                            <i data-lucide="sliders" class="w-4 h-4 text-cyan-400"></i>
+                            <h3 class="font-bold text-sm">พารามิเตอร์และคำอธิบายโค้ดแต่ละส่วน</h3>
+                        </div>
+                        <div class="divide-y divide-slate-200 dark:divide-zinc-800/80">
+                            ${lesson.params.map(p => `
+                                <div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs sm:text-sm">
+                                    <div class="flex items-center gap-2.5">
+                                        <code class="px-2 py-0.5 rounded bg-purple-500/10 text-purple-600 dark:text-purple-300 font-mono font-semibold text-xs">${p.name}</code>
+                                        <span class="font-mono text-[11px] text-cyan-600 dark:text-cyan-400 bg-cyan-500/10 px-2 py-0.5 rounded">${p.type}</span>
+                                    </div>
+                                    <p class="text-slate-600 dark:text-zinc-400 sm:text-right text-xs">${p.desc}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <!-- Interactive Code Editor + Live Interactive Preview Split Grid -->
+                    <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+                        
+                        <!-- Left: Editable Lua Code Box (7 Cols) -->
+                        <div class="xl:col-span-7 flex flex-col rounded-2xl bg-[#121216] border border-zinc-800 overflow-hidden shadow-xl">
+                            <div class="px-4 py-3 bg-[#18181f] border-b border-zinc-800 flex flex-wrap items-center justify-between gap-2">
+                                <div class="flex items-center gap-2">
+                                    <div class="flex gap-1.5">
+                                        <span class="w-3 h-3 rounded-full bg-rose-500/80"></span>
+                                        <span class="w-3 h-3 rounded-full bg-amber-500/80"></span>
+                                        <span class="w-3 h-3 rounded-full bg-emerald-500/80"></span>
+                                    </div>
+                                    <span class="text-xs font-mono text-zinc-400 ml-2">script.lua (แก้ไขโค้ดทดลองได้)</span>
+                                </div>
+                                <div class="flex items-center gap-1.5">
+                                    <button onclick="resetLessonCode(${lesson.id})" class="px-2.5 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-xs font-medium flex items-center gap-1 transition" title="คืนค่าโค้ดต้นฉบับ">
+                                        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset
+                                    </button>
+                                    <button onclick="copyLessonCode(${lesson.id})" class="px-3 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-xs font-medium flex items-center gap-1 transition">
+                                        <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy Code
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="code-editor-wrapper flex-1 min-h-[340px] max-h-[460px] bg-[#0d0d11]">
+                                <pre id="lesson-code-pre" class="code-editor-pre" aria-hidden="true">${highlightLua(activeCode)}</pre>
+                                <textarea 
+                                    id="lesson-code-textarea" 
+                                    spellcheck="false" 
+                                    oninput="handleLessonCodeEdit(${lesson.id}, this.value)"
+                                    onscroll="syncScroll(this, 'lesson-code-pre')"
+                                    class="code-editor-textarea"
+                                >${activeCode}</textarea>
+                            </div>
+                        </div>
+
+                        <!-- Right: Interactive Rayfield UI Simulator (5 Cols) -->
+                        <div class="xl:col-span-5 flex flex-col rounded-2xl bg-white dark:bg-[#121216] border border-slate-200 dark:border-zinc-800 overflow-hidden shadow-xl">
+                            <div class="px-4 py-3 bg-slate-100 dark:bg-[#18181f] border-b border-slate-200 dark:border-zinc-800 flex items-center justify-between">
+                                <span class="text-xs font-bold flex items-center gap-1.5 text-cyan-600 dark:text-cyan-400">
+                                    <i data-lucide="monitor" class="w-4 h-4"></i> ตัวอย่างผลลัพธ์ (Interactive Preview)
+                                </span>
+                                <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">กดทดสอบได้จริง</span>
+                            </div>
+
+                            <div class="flex-1 p-4 bg-[radial-gradient(#27272a_1px,transparent_1px)] [background-size:16px_16px] bg-zinc-950 flex flex-col justify-between min-h-[340px]">
+                                <!-- Mock Rayfield Window Container -->
+                                <div id="lesson-mock-ui-container" class="my-auto">
+                                    ${renderLessonMockUI(lesson)}
+                                </div>
+
+                                <!-- Console Output Box inside Preview -->
+                                <div class="mt-4 rounded-xl bg-black/80 border border-zinc-800 p-2.5 font-mono text-[11px]">
+                                    <div class="text-zinc-500 text-[10px] mb-1 flex items-center justify-between">
+                                        <span>F9 ROBLOX CONSOLE OUTPUT</span>
+                                        <button onclick="document.getElementById('mock-console-log').innerHTML = '> รอคำสั่ง...'" class="text-zinc-500 hover:text-zinc-300">ล้าง</button>
+                                    </div>
+                                    <div id="mock-console-log" class="text-emerald-400 truncate">> พร้อมทำงาน... ลองกดปุ่มใน UI ด้านบน</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Next / Previous Lesson Navigation -->
+                    <div class="flex items-center justify-between pt-4 border-t border-slate-200 dark:border-zinc-800 gap-4">
+                        ${prevLesson ? `
+                            <button onclick="navigateTo('lesson', ${prevLesson.id})" class="flex-1 sm:flex-initial px-4 py-3 rounded-2xl bg-white dark:bg-[#121216] border border-slate-200 dark:border-zinc-800 hover:border-purple-500/40 flex items-center gap-3 text-left transition">
+                                <i data-lucide="arrow-left" class="w-4 h-4 text-purple-400 shrink-0"></i>
+                                <div class="min-w-0">
+                                    <div class="text-[10px] text-slate-400">บทก่อนหน้า</div>
+                                    <div class="text-xs sm:text-sm font-semibold truncate">${prevLesson.id}. ${prevLesson.title}</div>
+                                </div>
+                            </button>
+                        ` : `<div></div>`}
+
+                        ${nextLesson ? `
+                            <button onclick="navigateTo('lesson', ${nextLesson.id})" class="flex-1 sm:flex-initial px-4 py-3 rounded-2xl bg-gradient-to-r from-purple-600/20 to-cyan-500/20 border border-purple-500/40 hover:border-cyan-400 flex items-center justify-end gap-3 text-right transition">
+                                <div class="min-w-0">
+                                    <div class="text-[10px] text-cyan-400">บทถัดไป</div>
+                                    <div class="text-xs sm:text-sm font-semibold truncate">${nextLesson.id}. ${nextLesson.title}</div>
+                                </div>
+                                <i data-lucide="arrow-right" class="w-4 h-4 text-cyan-400 shrink-0"></i>
+                            </button>
+                        ` : `
+                            <button onclick="navigateTo('playground')" class="px-5 py-3 rounded-2xl bg-gradient-to-r from-purple-600 to-cyan-500 text-white text-xs sm:text-sm font-bold flex items-center gap-2">
+                                ไปที่ Playground <i data-lucide="sparkles" class="w-4 h-4"></i>
+                            </button>
+                        `}
+                    </div>
+                </div>
+            `;
+            lucide.createIcons();
+        }
+
+        function syncScroll(textarea, preId) {
+            const pre = document.getElementById(preId);
+            if (pre) {
+                pre.scrollTop = textarea.scrollTop;
+                pre.scrollLeft = textarea.scrollLeft;
+            }
+        }
+
+        function handleLessonCodeEdit(lessonId, newCode) {
+            appState.customLessonCodes[lessonId] = newCode;
+            localStorage.setItem(STORAGE_KEYS.CUSTOM_CODE, JSON.stringify(appState.customLessonCodes));
+            const pre = document.getElementById('lesson-code-pre');
+            if (pre) pre.innerHTML = highlightLua(newCode);
+        }
+
+        function resetLessonCode(lessonId) {
+            delete appState.customLessonCodes[lessonId];
+            localStorage.setItem(STORAGE_KEYS.CUSTOM_CODE, JSON.stringify(appState.customLessonCodes));
+            const lesson = LESSONS_DATA.find(l => l.id === lessonId);
+            const textarea = document.getElementById('lesson-code-textarea');
+            const pre = document.getElementById('lesson-code-pre');
+            if (textarea && pre && lesson) {
+                textarea.value = lesson.code;
+                pre.innerHTML = highlightLua(lesson.code);
+            }
+            showToast('รีเซ็ตโค้ดกลับเป็นต้นฉบับแล้ว', 'info');
+        }
+
+        function copyLessonCode(lessonId) {
+            const textarea = document.getElementById('lesson-code-textarea');
+            if (textarea) copyTextToClipboard(textarea.value);
+        }
+
+        function logToMockConsole(msg) {
+            const el = document.getElementById('mock-console-log');
+            if (el) el.textContent = `> ${msg}`;
+        }
+
+        // Interactive Mock UI Builder for each Lesson
+        function renderLessonMockUI(lesson) {
+            const type = lesson.previewType;
+            
+            // Key System Special UI
+            if (type === 'keysystem') {
+                return `
+                    <div class="rf-window rounded-xl p-4 space-y-3 max-w-sm mx-auto">
+                        <div class="flex items-center justify-between border-b border-zinc-800 pb-2">
+                            <div>
+                                <div class="text-xs font-bold text-white">ระบบยืนยันตัวตน (Key System)</div>
+                                <div class="text-[10px] text-zinc-400">กรุณากรอกคีย์เพื่อเข้าใช้งานสคริปต์</div>
+                            </div>
+                            <span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-mono">LOCKED</span>
+                        </div>
+                        <div class="text-[11px] text-zinc-400 bg-zinc-900/90 p-2 rounded-lg border border-zinc-800">
+                            💡 ลองพิมพ์คำว่า <code class="text-cyan-400">ACADEMY2025</code> แล้วกดตรวจสอบ
+                        </div>
+                        <div class="flex gap-2">
+                            <input id="mock-key-input" type="text" placeholder="ใส่ Key ที่นี่..." class="flex-1 px-3 py-1.5 rounded-lg bg-zinc-950 border border-zinc-700 text-xs text-white focus:outline-none focus:border-cyan-400">
+                            <button onclick="
+                                const val = document.getElementById('mock-key-input').value.trim();
+                                if(val === 'ACADEMY2025' || val === 'SIRIUS_VIP') {
+                                    logToMockConsole('Key ถูกต้อง! กำลังเปิดหน้าต่าง Rayfield Window...');
+                                    showToast('ยืนยัน Key สำเร็จ!', 'success');
+                                } else {
+                                    logToMockConsole('Key ไม่ถูกต้อง! กรุณาลองใหม่ (ใช้ ACADEMY2025)');
+                                    showToast('Key ไม่ถูกต้อง', 'info');
+                                }
+                            " class="px-3 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-xs font-semibold">ตรวจสอบ</button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            // Standard Rayfield Window Shell with dynamic interactive controls
+            let bodyContent = '';
+            let windowTitle = 'Rayfield UI Academy';
+            let windowAccent = 'border-zinc-700';
+
+            if (type === 'loadstring') {
+                bodyContent = `
+                    <div class="text-center py-4 space-y-2">
+                        <div class="inline-flex p-2.5 rounded-full bg-emerald-500/10 text-emerald-400">
+                            <i data-lucide="check-circle" class="w-6 h-6"></i>
+                        </div>
+                        <div class="text-xs font-semibold text-white">เชื่อมต่อ sirius.menu/rayfield สำเร็จ</div>
+                        <button onclick="logToMockConsole('โหลด Rayfield UI สำเร็จพร้อมใช้งาน!')" class="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-[11px] text-cyan-400">ทดสอบเรียก print()</button>
+                    </div>
+                `;
+            } else if (type === 'window' || type === 'intro') {
+                windowTitle = 'CyberHub V1 | Blox Fruits';
+                bodyContent = `
+                    <div class="text-[11px] text-zinc-400 px-1">หน้าต่างหลักพร้อมใช้งาน (กดปุ่มเพื่อทดสอบ)</div>
+                    <div onclick="logToMockConsole('ยินดีต้อนรับสู่ Rayfield UI Academy!')" class="rf-element p-2.5 rounded-lg flex items-center justify-between cursor-pointer">
+                        <span class="text-xs font-medium">ทดสอบระบบ Window</span>
+                        <span class="text-[10px] text-zinc-400 bg-zinc-800 px-2 py-0.5 rounded">Button</span>
+                    </div>
+                `;
+            } else if (type === 'tab' || type === 'multitab') {
+                windowTitle = 'NovaHub Multi-Tab';
+                bodyContent = `
+                    <div class="flex gap-1.5 pb-2 border-b border-zinc-800 overflow-x-auto">
+                        <button onclick="logToMockConsole('สลับไปที่แท็บ: หน้าหลัก')" class="px-2.5 py-1 rounded-md bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 text-[11px] font-medium">หน้าหลัก</button>
+                        <button onclick="logToMockConsole('สลับไปที่แท็บ: ออโต้ฟาร์ม')" class="px-2.5 py-1 rounded-md bg-zinc-800 text-zinc-400 hover:text-white text-[11px]">ออโต้ฟาร์ม</button>
+                        <button onclick="logToMockConsole('สลับไปที่แท็บ: ตั้งค่า')" class="px-2.5 py-1 rounded-md bg-zinc-800 text-zinc-400 hover:text-white text-[11px]">ตั้งค่า</button>
+                    </div>
+                    <div class="rf-element p-2.5 rounded-lg text-xs text-zinc-300">แสดงเนื้อหาของ Tab ที่เลือกอยู่</div>
+                `;
+            } else if (type === 'section') {
+                bodyContent = `
+                    <div class="text-[11px] font-semibold text-zinc-400 px-1">ระบบฟาร์มเลเวล</div>
+                    <div onclick="logToMockConsole('Farming...')" class="rf-element p-2 rounded-lg text-xs flex justify-between cursor-pointer">
+                        <span>เริ่มฟาร์มมอนสเตอร์</span><span class="text-[10px] text-zinc-500">Click</span>
+                    </div>
+                    <div class="text-[11px] font-semibold text-zinc-400 px-1 pt-1">ระบบล่าบอส</div>
+                    <div onclick="logToMockConsole('Teleporting to Boss...')" class="rf-element p-2 rounded-lg text-xs flex justify-between cursor-pointer">
+                        <span>วาปไปหาบอส</span><span class="text-[10px] text-zinc-500">Click</span>
+                    </div>
+                `;
+            } else if (type === 'button') {
+                bodyContent = `
+                    <div onclick="logToMockConsole('รีเซ็ตตัวละครเรียบร้อย!')" class="rf-element p-3 rounded-lg flex items-center justify-between cursor-pointer active:scale-[0.99]">
+                        <span class="text-xs font-medium">รีเซ็ตตัวละคร (Respawn)</span>
+                        <span class="text-[10px] text-cyan-400">กดปุ่ม</span>
+                    </div>
+                `;
+            } else if (type === 'toggle' || type === 'callback' || type === 'config') {
+                bodyContent = `
+                    <label class="rf-element p-3 rounded-lg flex items-center justify-between cursor-pointer select-none">
+                        <span class="text-xs font-medium">เปิดใช้งาน Auto Farm</span>
+                        <input type="checkbox" class="sr-only peer" onchange="logToMockConsole('สถานะ Toggle: ' + (this.checked ? 'เปิด (true)' : 'ปิด (false)'))">
+                        <div class="w-9 h-5 bg-zinc-700 rounded-full peer peer-checked:bg-cyan-500 relative transition after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:w-4 after:h-4 after:rounded-full after:transition-all peer-checked:after:translate-x-4"></div>
+                    </label>
+                `;
+            } else if (type === 'slider' || type === 'organize' || type === 'loadconfig') {
+                bodyContent = `
+                    <div class="rf-element p-3 rounded-lg space-y-2">
+                        <div class="flex justify-between text-xs">
+                            <span>ความเร็วในการวิ่ง (WalkSpeed)</span>
+                            <span id="mock-slider-val" class="font-mono text-cyan-400">16 Studs/s</span>
+                        </div>
+                        <input type="range" min="16" max="250" value="16" class="rf-slider w-full" oninput="
+                            document.getElementById('mock-slider-val').textContent = this.value + ' Studs/s';
+                            logToMockConsole('WalkSpeed เปลี่ยนเป็น: ' + this.value);
+                        ">
+                    </div>
+                `;
+            } else if (type === 'dropdown') {
+                bodyContent = `
+                    <div class="rf-element p-3 rounded-lg space-y-2">
+                        <div class="flex justify-between items-center text-xs">
+                            <span>เลือกอาวุธที่ใช้ฟาร์ม</span>
+                            <select onchange="logToMockConsole('คุณเลือกอาวุธ: ' + this.value)" class="bg-zinc-900 border border-zinc-700 rounded-md px-2 py-1 text-xs text-cyan-300 focus:outline-none">
+                                <option value="Combat">Combat</option>
+                                <option value="Katana">Katana</option>
+                                <option value="Dual Katana">Dual Katana</option>
+                                <option value="Light Fruit">Light Fruit</option>
+                            </select>
+                        </div>
+                    </div>
+                `;
+            } else if (type === 'input') {
+                bodyContent = `
+                    <div class="rf-element p-3 rounded-lg flex items-center justify-between gap-2">
+                        <span class="text-xs shrink-0">วาปไปหาผู้เล่น</span>
+                        <input type="text" placeholder="พิมพ์ชื่อแล้วกด Enter..." onkeydown="if(event.key==='Enter'){ logToMockConsole('กำลังค้นหาผู้เล่นชื่อ: ' + this.value); }" class="w-40 px-2.5 py-1 rounded bg-zinc-950 border border-zinc-700 text-xs text-white focus:outline-none focus:border-cyan-400">
+                    </div>
+                `;
+            } else if (type === 'theme') {
+                bodyContent = `
+                    <div id="mock-theme-box" class="rf-element p-3 rounded-lg space-y-2 border-purple-500/50">
+                        <div class="flex justify-between items-center text-xs">
+                            <span>เลือกธีมสีหน้าต่าง</span>
+                            <select onchange="
+                                const colors = { Amethyst: '#8b5cf6', Ocean: '#06b6d4', Green: '#10b981', AmberGlow: '#f59e0b' };
+                                document.getElementById('mock-theme-box').style.borderColor = colors[this.value] || '#3f3f4e';
+                                logToMockConsole('Window:ModifyTheme(\"' + this.value + '\")');
+                            " class="bg-zinc-900 border border-zinc-700 rounded-md px-2 py-1 text-xs text-purple-300">
+                                <option value="Amethyst">Amethyst (ม่วง)</option>
+                                <option value="Ocean">Ocean (ฟ้าน้ำทะเล)</option>
+                                <option value="Green">Green (เขียวมรกต)</option>
+                                <option value="AmberGlow">AmberGlow (ส้มทอง)</option>
+                            </select>
+                        </div>
+                    </div>
+                `;
+            } else if (type === 'notify') {
+                bodyContent = `
+                    <div onclick="
+                        showToast('ตรวจพบบอสเกิด! บอส Rip_Indra ปรากฏตัวแล้ว', 'info');
+                        logToMockConsole('เรียกใช้ Rayfield:Notify() แสดงกล่องแจ้งเตือน');
+                    " class="rf-element p-3 rounded-lg flex items-center justify-between cursor-pointer">
+                        <span class="text-xs font-medium">ทดสอบส่งการแจ้งเตือน (Notify)</span>
+                        <span class="px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 text-[10px]">ส่งแจ้งเตือน</span>
+                    </div>
+                `;
+            } else if (type === 'paragraph') {
+                bodyContent = `
+                    <div class="rf-element p-3 rounded-lg space-y-1">
+                        <div id="mock-para-title" class="text-xs font-bold text-white">สถานะการทำงานปัจจุบัน</div>
+                        <div id="mock-para-content" class="text-[11px] text-zinc-400">สถานะ: รอคำสั่งจากผู้ใช้งาน...</div>
+                    </div>
+                    <button onclick="
+                        document.getElementById('mock-para-content').textContent = 'สถานะ: กำลังฟาร์มอัตโนมัติ! (กำจัดแล้ว 120 ตัว)';
+                        logToMockConsole('อัปเดตข้อความด้วย Paragraph:Set()');
+                    " class="w-full py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs text-cyan-400">กดเพื่ออัปเดตข้อความ</button>
+                `;
+            } else if (type === 'colorpicker') {
+                bodyContent = `
+                    <div class="rf-element p-3 rounded-lg flex items-center justify-between">
+                        <span class="text-xs">เลือกสีกรอบผู้เล่น (ESP Color)</span>
+                        <input type="color" value="#8b5cf6" oninput="logToMockConsole('Color3.fromHex(\"' + this.value + '\")')" class="w-8 h-6 rounded cursor-pointer bg-transparent border-0">
+                    </div>
+                `;
+            } else if (type === 'keybind') {
+                bodyContent = `
+                    <div class="rf-element p-3 rounded-lg flex items-center justify-between">
+                        <span class="text-xs">ปุ่มลัดเปิด/ปิดระบบบิน (Fly)</span>
+                        <button onclick="logToMockConsole('กดปุ่มลัด [F]! สลับสถานะการบิน')" class="px-2.5 py-1 rounded bg-zinc-900 border border-zinc-700 font-mono text-xs text-cyan-400">F</button>
+                    </div>
+                `;
+            } else {
+                bodyContent = `
+                    <div class="rf-element p-2.5 rounded-lg flex items-center justify-between">
+                        <span class="text-xs">Auto Farm System</span>
+                        <span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400">READY</span>
+                    </div>
+                    <button onclick="logToMockConsole('เรียกใช้ Rayfield:Destroy() ล้างหน้าต่าง UI เรียบร้อย')" class="w-full py-2 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/30 text-rose-300 text-xs font-medium">ทดสอบ Rayfield:Destroy()</button>
+                `;
+            }
+
+            return `
+                <div class="rf-window rounded-xl p-3.5 space-y-2.5 max-w-sm mx-auto ${windowAccent}">
+                    <div class="flex items-center justify-between border-b border-zinc-800 pb-2">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span>
+                            <span class="text-xs font-bold tracking-tight text-white">${windowTitle}</span>
+                        </div>
+                        <div class="flex items-center gap-1.5 text-zinc-500">
+                            <i data-lucide="minus" class="w-3.5 h-3.5"></i>
+                            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                        </div>
+                    </div>
+                    <div class="space-y-2">
+                        ${bodyContent}
+                    </div>
+                </div>
+            `;
+        }
+
+        // -------------------------------------------------------------------------
+        // VIEW 3: INTERACTIVE LUA PLAYGROUND WITH LIVE GUI STRUCTURE PARSER
+        // -------------------------------------------------------------------------
+        function renderPlaygroundView() {
+            const main = document.getElementById('main-content');
+            main.innerHTML = `
+                <div class="max-w-6xl mx-auto space-y-6">
+                    <!-- Playground Header -->
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl bg-white dark:bg-[#121216] border border-slate-200 dark:border-zinc-800 p-5">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="px-2.5 py-0.5 rounded-lg bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 text-xs font-mono font-bold">SANDBOX</span>
+                                <h1 class="text-xl sm:text-2xl font-extrabold">Rayfield Lua Playground</h1>
+                            </div>
+                            <p class="text-xs sm:text-sm text-slate-500 dark:text-zinc-400 mt-1">
+                                เขียนโค้ด Rayfield UI อิสระทางด้านซ้าย ระบบจะวิเคราะห์คำสั่งและจำลองหน้าตา GUI ทางด้านขวาแบบเรียลไทม์
+                            </p>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button onclick="copyPlaygroundCode()" class="px-3.5 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-semibold flex items-center gap-1.5 transition">
+                                <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy
+                            </button>
+                            <button onclick="clearPlaygroundCode()" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-zinc-800 hover:bg-rose-500/20 hover:text-rose-400 text-xs font-semibold flex items-center gap-1.5 transition">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Clear
+                            </button>
+                            <button onclick="resetPlaygroundCode()" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 text-xs font-semibold flex items-center gap-1.5 transition">
+                                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Editor & Live Preview Grid -->
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                        <!-- Left: Code Editor -->
+                        <div class="lg:col-span-7 flex flex-col rounded-2xl bg-[#121216] border border-zinc-800 overflow-hidden shadow-2xl min-h-[520px]">
+                            <div class="px-4 py-2.5 bg-[#18181f] border-b border-zinc-800 flex items-center justify-between">
+                                <span class="text-xs font-mono text-zinc-400 flex items-center gap-2">
+                                    <i data-lucide="file-code-2" class="w-4 h-4 text-purple-400"></i> playground.lua
+                                </span>
+                                <span id="pg-line-count" class="text-[11px] font-mono text-zinc-500">Lines: 0</span>
+                            </div>
+                            <div class="code-editor-wrapper flex-1 bg-[#0b0b0e]">
+                                <pre id="pg-code-pre" class="code-editor-pre" aria-hidden="true">${highlightLua(appState.playgroundCode)}</pre>
+                                <textarea 
+                                    id="pg-code-textarea" 
+                                    spellcheck="false" 
+                                    oninput="handlePlaygroundInput(this.value)"
+                                    onscroll="syncScroll(this, 'pg-code-pre')"
+                                    class="code-editor-textarea"
+                                    placeholder="-- พิมพ์โค้ด Rayfield UI ของคุณที่นี่..."
+                                >${appState.playgroundCode}</textarea>
+                            </div>
+                        </div>
+
+                        <!-- Right: Live Simulated Rayfield GUI Structure -->
+                        <div class="lg:col-span-5 flex flex-col rounded-2xl bg-white dark:bg-[#121216] border border-slate-200 dark:border-zinc-800 overflow-hidden shadow-2xl min-h-[520px]">
+                            <div class="px-4 py-2.5 bg-slate-100 dark:bg-[#18181f] border-b border-slate-200 dark:border-zinc-800 flex items-center justify-between">
+                                <span class="text-xs font-bold text-cyan-500 flex items-center gap-1.5">
+                                    <i data-lucide="layout" class="w-4 h-4"></i> Live GUI Structure Preview
+                                </span>
+                                <span class="text-[10px] font-mono text-zinc-400">Real-time Parser</span>
+                            </div>
+                            <div id="pg-live-preview" class="flex-1 p-4 bg-[radial-gradient(#27272a_1px,transparent_1px)] [background-size:16px_16px] bg-zinc-950 overflow-y-auto">
+                                <!-- Parsed GUI rendered here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            lucide.createIcons();
+            updatePlaygroundPreview(appState.playgroundCode);
+        }
+
+        function handlePlaygroundInput(code) {
+            appState.playgroundCode = code;
+            localStorage.setItem(STORAGE_KEYS.PLAYGROUND_CODE, code);
+            const pre = document.getElementById('pg-code-pre');
+            if (pre) pre.innerHTML = highlightLua(code);
+            updatePlaygroundPreview(code);
+        }
+
+        function copyPlaygroundCode() {
+            copyTextToClipboard(appState.playgroundCode);
+        }
+
+        function clearPlaygroundCode() {
+            appState.playgroundCode = '';
+            localStorage.setItem(STORAGE_KEYS.PLAYGROUND_CODE, '');
+            const ta = document.getElementById('pg-code-textarea');
+            const pre = document.getElementById('pg-code-pre');
+            if (ta) ta.value = '';
+            if (pre) pre.innerHTML = '';
+            updatePlaygroundPreview('');
+            showToast('ล้างโค้ดใน Playground แล้ว', 'info');
+        }
+
+        function resetPlaygroundCode() {
+            localStorage.removeItem(STORAGE_KEYS.PLAYGROUND_CODE);
+            appState.playgroundCode = `-- เทมเพลต Rayfield UI พื้นฐาน
+local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+
+local Window = Rayfield:CreateWindow({
+   Name = "My Custom Hub | V1.0",
+   LoadingTitle = "กำลังโหลดสคริปต์...",
+   LoadingSubtitle = "โดย Rayfield Playground",
+   Theme = "Default"
+})
+
+local MainTab = Window:CreateTab("หน้าหลัก", "home")
+local FarmSection = MainTab:CreateSection("ระบบฟาร์มอัตโนมัติ")
+
+MainTab:CreateButton({
+   Name = "วาปไปจุดฟาร์ม",
+   Callback = function()
+      print("Teleported!")
+   end
+})
+
+MainTab:CreateToggle({
+   Name = "เปิดใช้งาน Auto Farm",
+   CurrentValue = true,
+   Flag = "AutoFarmFlag",
+   Callback = function(Value)
+      print("Auto Farm:", Value)
+   end
+})
+
+MainTab:CreateSlider({
+   Name = "ความเร็วในการวิ่ง",
+   Range = {16, 200},
+   Increment = 1,
+   Suffix = " Speed",
+   CurrentValue = 50,
+   Flag = "SpeedFlag",
+   Callback = function(Value)
+      print("Speed:", Value)
+   end
+})`;
+            const ta = document.getElementById('pg-code-textarea');
+            const pre = document.getElementById('pg-code-pre');
+            if (ta) ta.value = appState.playgroundCode;
+            if (pre) pre.innerHTML = highlightLua(appState.playgroundCode);
+            updatePlaygroundPreview(appState.playgroundCode);
+            showToast('คืนค่าเทมเพลตเริ่มต้นแล้ว', 'success');
+        }
+
+        // Real-time Lua-to-Rayfield Structure Parser
+        function updatePlaygroundPreview(code) {
+            const lineCountEl = document.getElementById('pg-line-count');
+            if (lineCountEl) lineCountEl.textContent = `Lines: ${code ? code.split('\n').length : 0}`;
+
+            const container = document.getElementById('pg-live-preview');
+            if (!container) return;
+
+            if (!code.trim()) {
+                container.innerHTML = `
+                    <div class="h-full flex flex-col items-center justify-center text-center text-zinc-500 p-6 space-y-2">
+                        <i data-lucide="code" class="w-8 h-8 opacity-40"></i>
+                        <p class="text-xs">พิมพ์โค้ด <code class="text-cyan-400">Rayfield:CreateWindow</code> เพื่อเริ่มจำลองหน้าต่าง GUI</p>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            // Parse Window Name
+            const winMatch = code.match(/CreateWindow\s*\(\s*\{[\s\S]*?Name\s*=\s*["']([^"']+)["']/);
+            const windowName = winMatch ? winMatch[1] : null;
+
+            // Parse KeySystem
+            const hasKeySystem = /KeySystem\s*=\s*true/.test(code);
+
+            // Parse Tabs
+            const tabMatches = [...code.matchAll(/CreateTab\s*\(\s*["']([^"']+)["']/g)];
+            const tabs = tabMatches.map(m => m[1]);
+
+            // Parse Elements sequentially by matching function calls
+            const elementRegex = /(CreateSection|CreateButton|CreateToggle|CreateSlider|CreateDropdown|CreateInput|CreateParagraph|CreateColorPicker|CreateKeybind)\s*\(\s*(?:["']([^"']+)["']|\{[\s\S]*?(?:Name|Title)\s*=\s*["']([^"']+)["'][\s\S]*?\})/g;
+            const elements = [...code.matchAll(elementRegex)].map(m => ({
+                type: m[1],
+                label: m[2] || m[3] || 'Unnamed Element'
+            }));
+
+            if (!windowName && tabs.length === 0 && elements.length === 0) {
+                container.innerHTML = `
+                    <div class="h-full flex flex-col items-center justify-center text-center text-zinc-500 p-6 space-y-2">
+                        <i data-lucide="sparkles" class="w-8 h-8 text-purple-500/50"></i>
+                        <p class="text-xs">ยังไม่พบโครงสร้าง Rayfield UI ในโค้ด<br>ลองใช้ <code class="text-cyan-400">CreateWindow</code>, <code class="text-cyan-400">CreateTab</code> หรือ <code class="text-cyan-400">CreateButton</code></p>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            container.innerHTML = `
+                <div class="rf-window rounded-xl p-4 space-y-3">
+                    <!-- Simulated Header -->
+                    <div class="flex items-center justify-between border-b border-zinc-800 pb-2.5">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-purple-500"></span>
+                            <span class="text-xs font-bold text-white">${escapeHtml(windowName || 'Untitled Rayfield Window')}</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            ${hasKeySystem ? `<span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[9px] font-mono">KEY SYSTEM</span>` : ''}
+                            <span class="text-[10px] text-zinc-500 font-mono">K to Hide</span>
+                        </div>
+                    </div>
+
+                    <!-- Simulated Tabs Bar -->
+                    ${tabs.length > 0 ? `
+                        <div class="flex flex-wrap gap-1.5 pb-2 border-b border-zinc-800/80">
+                            ${tabs.map((t, i) => `
+                                <span class="px-2.5 py-1 rounded-lg text-[11px] font-medium ${i === 0 ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/30' : 'bg-zinc-800/80 text-zinc-400'}">
+                                    ${escapeHtml(t)}
+                                </span>
+                            `).join('')}
+                        </div>
+                    ` : ''}
+
+                    <!-- Simulated Elements List -->
+                    <div class="space-y-2">
+                        ${elements.length === 0 ? `<div class="text-center py-6 text-xs text-zinc-500">ยังไม่มี Elements (Button, Toggle, Slider ฯลฯ)</div>` : ''}
+                        ${elements.map(el => {
+                            if (el.type === 'CreateSection') {
+                                return `<div class="text-[11px] font-semibold text-zinc-400 pt-1 px-1">${escapeHtml(el.label)}</div>`;
+                            }
+                            if (el.type === 'CreateButton') {
+                                return `
+                                    <div onclick="showToast('กดปุ่ม: ${escapeHtml(el.label)}', 'info')" class="rf-element p-2.5 rounded-lg flex items-center justify-between cursor-pointer">
+                                        <span class="text-xs">${escapeHtml(el.label)}</span>
+                                        <span class="text-[10px] text-zinc-400 bg-zinc-800 px-2 py-0.5 rounded">Button</span>
+                                    </div>
+                                `;
+                            }
+                            if (el.type === 'CreateToggle') {
+                                return `
+                                    <label class="rf-element p-2.5 rounded-lg flex items-center justify-between cursor-pointer">
+                                        <span class="text-xs">${escapeHtml(el.label)}</span>
+                                        <input type="checkbox" checked class="sr-only peer">
+                                        <div class="w-8 h-4 bg-zinc-700 rounded-full peer peer-checked:bg-cyan-500 relative transition after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:w-3 after:h-3 after:rounded-full after:transition-all peer-checked:after:translate-x-4"></div>
+                                    </label>
+                                `;
+                            }
+                            if (el.type === 'CreateSlider') {
+                                return `
+                                    <div class="rf-element p-2.5 rounded-lg space-y-1.5">
+                                        <div class="flex justify-between text-xs">
+                                            <span>${escapeHtml(el.label)}</span>
+                                            <span class="font-mono text-[11px] text-cyan-400">Slider</span>
+                                        </div>
+                                        <input type="range" min="0" max="100" value="50" class="rf-slider w-full">
+                                    </div>
+                                `;
+                            }
+                            if (el.type === 'CreateDropdown') {
+                                return `
+                                    <div class="rf-element p-2.5 rounded-lg flex items-center justify-between">
+                                        <span class="text-xs">${escapeHtml(el.label)}</span>
+                                        <span class="text-[10px] text-purple-300 bg-purple-500/10 border border-purple-500/20 px-2 py-0.5 rounded flex items-center gap-1">Dropdown <i data-lucide="chevron-down" class="w-3 h-3"></i></span>
+                                    </div>
+                                `;
+                            }
+                            if (el.type === 'CreateInput') {
+                                return `
+                                    <div class="rf-element p-2.5 rounded-lg flex items-center justify-between gap-2">
+                                        <span class="text-xs truncate">${escapeHtml(el.label)}</span>
+                                        <input type="text" placeholder="Input..." class="w-28 px-2 py-0.5 rounded bg-zinc-950 border border-zinc-700 text-[11px] text-white">
+                                    </div>
+                                `;
+                            }
+                            return `
+                                <div class="rf-element p-2.5 rounded-lg flex items-center justify-between">
+                                    <span class="text-xs">${escapeHtml(el.label)}</span>
+                                    <span class="text-[10px] font-mono text-zinc-400">${el.type.replace('Create', '')}</span>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+            `;
+            lucide.createIcons();
+        }
+
+        // -------------------------------------------------------------------------
+        // VIEW 4: LUA & RAYFIELD GLOSSARY
+        // -------------------------------------------------------------------------
+        function renderGlossaryView() {
+            const main = document.getElementById('main-content');
+            main.innerHTML = `
+                <div class="max-w-4xl mx-auto space-y-6">
+                    <div class="rounded-2xl bg-white dark:bg-[#121216] border border-slate-200 dark:border-zinc-800 p-6">
+                        <h1 class="text-2xl sm:text-3xl font-extrabold flex items-center gap-2.5">
+                            <i data-lucide="book-open" class="w-7 h-7 text-purple-400"></i> คลังคำศัพท์ Lua & Rayfield UI
+                        </h1>
+                        <p class="text-xs sm:text-sm text-slate-500 dark:text-zinc-400 mt-1">
+                            รวบรวมคำศัพท์พื้นฐานที่พบบ่อยในการเขียนสคริปต์ Roblox Lua และการใช้งาน Sirius Rayfield Library
+                        </p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        ${GLOSSARY_DATA.map(item => `
+                            <div class="p-5 rounded-2xl bg-white dark:bg-[#121216] border border-slate-200 dark:border-zinc-800 hover:border-purple-500/40 transition space-y-2.5">
+                                <div class="flex items-center justify-between">
+                                    <span class="font-mono font-bold text-base text-purple-600 dark:text-cyan-400">${item.term}</span>
+                                    <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-100 dark:bg-zinc-900 text-slate-500 dark:text-zinc-400 border border-slate-200 dark:border-zinc-800">${item.category}</span>
+                                </div>
+                                <p class="text-xs text-slate-600 dark:text-zinc-400 leading-relaxed">${item.desc}</p>
+                                <div class="p-2.5 rounded-xl bg-zinc-950 border border-zinc-800/80 font-mono text-[11px] text-emerald-400 overflow-x-auto">
+                                    ${escapeHtml(item.example)}
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+            lucide.createIcons();
+        }
+
+        // -------------------------------------------------------------------------
+        // VIEW 5: FAQ (ACCORDION)
+        // -------------------------------------------------------------------------
+        function renderFaqView() {
+            const main = document.getElementById('main-content');
+            main.innerHTML = `
+                <div class="max-w-3xl mx-auto space-y-6">
+                    <div class="rounded-2xl bg-white dark:bg-[#121216] border border-slate-200 dark:border-zinc-800 p-6">
+                        <h1 class="text-2xl sm:text-3xl font-extrabold flex items-center gap-2.5">
+                            <i data-lucide="help-circle" class="w-7 h-7 text-cyan-400"></i> คำถามที่พบบ่อย (FAQ)
+                        </h1>
+                        <p class="text-xs sm:text-sm text-slate-500 dark:text-zinc-400 mt-1">
+                            รวมวิธีแก้ปัญหาที่มือใหม่และนักพัฒนาพบเจอบ่อยที่สุดเมื่อสร้าง Rayfield UI
+                        </p>
+                    </div>
+
+                    <div class="space-y-3">
+                        ${FAQ_DATA.map((faq, idx) => `
+                            <div class="rounded-2xl bg-white dark:bg-[#121216] border border-slate-200 dark:border-zinc-800 overflow-hidden">
+                                <button onclick="toggleFaqItem(${idx})" class="w-full p-5 text-left flex items-center justify-between gap-4 font-bold text-sm sm:text-base hover:bg-slate-50 dark:hover:bg-zinc-900/50 transition">
+                                    <span>${faq.q}</span>
+                                    <i id="faq-icon-${idx}" data-lucide="chevron-down" class="w-5 h-5 text-purple-400 shrink-0 transition-transform duration-200"></i>
+                                </button>
+                                <div id="faq-ans-${idx}" class="hidden px-5 pb-5 text-xs sm:text-sm text-slate-600 dark:text-zinc-400 leading-relaxed border-t border-slate-100 dark:border-zinc-800/80 pt-3">
+                                    ${faq.a}
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+            lucide.createIcons();
+        }
+
+        function toggleFaqItem(idx) {
+            const ans = document.getElementById(`faq-ans-${idx}`);
+            const icon = document.getElementById(`faq-icon-${idx}`);
+            if (ans.classList.contains('hidden')) {
+                ans.classList.remove('hidden');
+                icon.classList.add('rotate-180');
+            } else {
+                ans.classList.add('hidden');
+                icon.classList.remove('rotate-180');
+            }
+        }
+
+        // =========================================================================
+        // 8. SCROLL TO TOP & INITIALIZATION
+        // =========================================================================
+        function scrollToTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        window.addEventListener('scroll', () => {
+            const btn = document.getElementById('back-to-top-btn');
+            if (window.scrollY > 300) {
+                btn.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-4');
+            } else {
+                btn.classList.add('opacity-0', 'pointer-events-none', 'translate-y-4');
+            }
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            initTheme();
+            updateProgressUI();
+            updateBookmarkBadge();
+            navigateTo('home');
+        });
+    </script>
+</body>
+</html>
